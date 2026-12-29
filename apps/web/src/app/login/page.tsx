@@ -1,8 +1,9 @@
 import { AuthShell } from '@/features/auth/components/auth-shell';
 import { LoginForm } from '@/features/auth/components/login-form';
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ expired?: string; returnTo?: string }> }) {
-    const { expired, returnTo } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ expired?: string; returnTo?: string; next?: string }> }) {
+    const { expired, returnTo: target, next } = await searchParams;
+    const returnTo = typeof target === 'string' ? target : typeof next === 'string' ? next : undefined;
     return (
         <AuthShell
             eyebrow="One account, one approved role"

@@ -11,7 +11,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (!auth) return NextResponse.json({ message: 'Customer sign-in required' }, { status: 403 });
     const input = await request.json() as { itemType?: WishlistItemType; referenceId?: string };
     if (!input.itemType || !itemTypes.has(input.itemType) || !input.referenceId) {
-        return NextResponse.json({ message: 'A valid saved item is required' }, { status: 400 });
+        return NextResponse.json({ message: 'A valid wishlist item is required' }, { status: 400 });
     }
     try {
         return NextResponse.json(await addWishlistItem(auth.authToken, auth.session.channelToken, {

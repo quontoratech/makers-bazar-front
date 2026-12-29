@@ -8,7 +8,7 @@ export const marketplaceOrderFields = `
     id code customerOrderCode customerOrderId sellerOrderCode sellerOrderIds orderType status vendureState paymentStatus companyPaymentDue paymentState paymentMethod
     companyReceiptReference companyReceiptAmount companyReceiptConfirmedAt companyReceiptConfirmedBy createdAt updatedAt placedAt
     customerId customerName customerEmail vendorId vendorName vendorSlug subTotal shipping total rewardCoins rewardFunding couponCode couponDiscount couponFundingSource customerFundedSubTotal currencyCode
-    totalQuantity shippingAddress trackingCode customerNote customerNotes { vendorId vendorName vendorSlug note }
+    totalQuantity shippingAddress courierName trackingUrl trackingCode customerNote customerNotes { vendorId vendorName vendorSlug note }
     statusNote confirmedAt statusUpdatedAt decisionDueAt decisionOverdue projectDeadline projectDeadlineOverdue chatAvailable fulfillmentType printableDocuments availableStatuses
     lines {
         id productId productName productSlug variantId variantName sku quantity unitPrice lineTotal image vendorId vendorName productType downloadableFiles customerNote

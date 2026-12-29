@@ -1,3 +1,4 @@
+import { shopperCategoryLabel, shopperCategoryTree, shopperCategoryDescription } from '../category-labels';
 import { ProductSummary, ProductType } from '@marketplace/contracts';
 
 import { CatalogCategoryDefinition, CatalogProduct, CatalogProductList } from '@/features/vendor-catalog/types';
@@ -9,7 +10,7 @@ import { publicShopRequest } from '@/lib/api/public-shop-request';
 import { resolveCatalogAssetUrl } from '@/lib/catalog-asset-url';
 
 const fields = `
-    id createdAt updatedAt name slug description enabled status productType categoryCode categoryName chatEnabled formTemplateKey
+    id createdAt updatedAt name slug description enabled status productType listingType fieldValues categoryCode categoryName chatEnabled formTemplateKey
     categoryId fieldDefinitions { key label type unit }
     vendorProfileId vendorName vendorSlug location vendorLocations metadata minPrice totalStock
     deliveryProfileName deliveryMinDays deliveryMaxDays preparationTimeMinutes eventStartsAt eventEndsAt
@@ -216,7 +217,7 @@ export function catalogProductSummary(product: CatalogProduct): ProductSummary {
         name: product.name,
         vendor: product.vendorName,
         vendorSlug: product.vendorSlug,
-        category: product.categoryName,
+        category: shopperCategoryLabel(product.categoryName),
         type: product.productType as ProductType,
         image: resolveCatalogAssetUrl(product.featuredAsset?.preview),
         price: product.minPrice / 100,
@@ -226,6 +227,8 @@ export function catalogProductSummary(product: CatalogProduct): ProductSummary {
         location: product.location,
         badge: product.isPromoted ? 'Sponsored' : product.badges?.[0] ?? deliveryBadge,
         vendorProfileId: product.vendorProfileId,
+        requiresPersonalization: product.metadata.personalization?.required === true,
+        hasVariantChoices: product.variants.length > 1,
         defaultVariantId: product.variants[0]?.id,
         defaultVariantName: product.variants[0]?.options.join(' / ') || product.variants[0]?.name,
         defaultVariantSku: product.variants[0]?.sku,
@@ -249,7 +252,7 @@ export async function getMarketplaceProducts(input?: string | MarketplaceCatalog
                 sort: options.sort ?? null,
             },
         );
-        return data.marketplaceCatalogProducts.items;
+        return data.marketplaceCatalogProducts.items.map(product => ({ ...product, categoryName: shopperCategoryLabel(product.categoryName) }));
     } catch {
         return [];
     }
@@ -259,7 +262,7 @@ export async function getMarketplaceProduct(slug: string) {
     try {
         const location = await getMarketplaceDiscoveryLocation();
         const data = await publicShopRequest<{ marketplaceCatalogProduct: CatalogProduct | null }>(detailQuery, { slug, location: location ?? null });
-        return data.marketplaceCatalogProduct;
+        return data.marketplaceCatalogProduct ? { ...data.marketplaceCatalogProduct, categoryName: shopperCategoryLabel(data.marketplaceCatalogProduct.categoryName) } : null;
     } catch {
         return null;
     }
@@ -302,7 +305,7 @@ export async function getMarketplaceVendors(ignoreLocation = false) {
 export async function getMarketplaceProductCategories(): Promise<CatalogCategoryDefinition[]> {
     try {
         const data = await publicShopRequest<{ marketplaceProductCategories: CatalogCategoryDefinition[] }>(categoriesQuery);
-        return data.marketplaceProductCategories;
+        return data.marketplaceProductCategories.map(category => ({ ...category, name: shopperCategoryLabel(category.name), description: shopperCategoryDescription(category.name, category.description) ?? category.description, breadcrumb: category.breadcrumb?.map(shopperCategoryLabel) }));
     } catch {
         return [];
     }
@@ -311,8 +314,16 @@ export async function getMarketplaceProductCategories(): Promise<CatalogCategory
 export async function getMarketplaceCategoryTree(): Promise<MarketplaceCategoryMenuNode[]> {
     try {
         const data = await publicShopRequest<{ marketplaceCategoryTree: MarketplaceCategoryMenuNode[] }>(categoryTreeQuery);
-        return data.marketplaceCategoryTree;
+        return shopperCategoryTree(data.marketplaceCategoryTree);
     } catch {
         return [];
     }
+}
+
+export async function getMarketplaceCategoryListingType(categoryId: string): Promise<string> {
+    const data = await publicShopRequest<{ marketplaceCategoryFormSchema: { formTemplate: { listingType: string } } }>(
+        'query LocationCategoryType($id: ID!) { marketplaceCategoryFormSchema(categoryId: $id) { formTemplate { listingType } } }',
+        { id: categoryId },
+    );
+    return data.marketplaceCategoryFormSchema.formTemplate.listingType;
 }

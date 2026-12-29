@@ -1,7 +1,10 @@
+import { groupCartItems } from '@/features/cart/cart-quantities';
 import { NextResponse } from 'next/server';
+import { siteConfig } from '@/lib/site-config';
 
 import { getMarketplaceAuthToken, getMarketplaceSession } from '@/lib/auth/server-session';
 import { authenticatedVendureRequest } from '@/lib/auth/vendure-auth';
+import { getGuestCheckoutAccess } from '@/features/checkout/guest-checkout.server';
 import { checkoutRecoveryAction } from '@/lib/checkout-recovery';
 import {
     confirmMarketplaceListingQuoteOrder,
@@ -49,6 +52,7 @@ const prepareCartCheckoutMutation = `
             orderId
             code
             state
+            personalizationNotes
         }
     }
 `;
@@ -95,6 +99,7 @@ const transitionMutation = `
             __typename
             ... on Order { id code state totalWithTax }
             ... on ErrorResult { errorCode message }
+            ... on OrderStateTransitionError { transitionError }
         }
     }
 `;
@@ -161,10 +166,12 @@ const addPaymentMutation = `
 `;
 
 interface CheckoutInput {
+    guestCheckout?: boolean;
+    emailAddress?: string;
     quoteId?: string;
     rewardCoins?: number;
     couponCode?: string;
-    items?: Array<{ variantId?: string; quantity?: number; bookingId?: string; renewalBookingId?: string }>;
+    items?: Array<{ variantId?: string; quantity?: number; bookingId?: string; renewalBookingId?: string; personalization?: string }>;
     requiresShipping?: boolean;
     cartToken?: string;
     customerNotes?: Array<{
@@ -194,6 +201,7 @@ interface CustomerVendorNote {
 interface OrderResult {
     __typename: string;
     message?: string;
+    transitionError?: string;
     code?: string;
     id?: string;
     state?: string;
@@ -252,7 +260,7 @@ interface EligibleShippingMethodsResult {
 
 function assertOrder(result: OrderResult | null | undefined, fallback: string) {
     if (!result || result.__typename !== 'Order') {
-        throw new Error(result?.message ?? fallback);
+        throw new Error(result?.transitionError || result?.message || fallback);
     }
     return result;
 }
@@ -291,10 +299,11 @@ function normalizeCustomerNotes(input?: CheckoutInput['customerNotes']): Custome
 }
 
 export async function POST(request: Request) {
-    const [session, authToken] = await Promise.all([getMarketplaceSession(), getMarketplaceAuthToken()]);
-    if (!session || !authToken || session.role !== 'customer' || session.apiType !== 'shop') {
-        return NextResponse.json({ message: 'Sign in with a verified customer account before placing an order' }, { status: 401 });
-    }
+    const [session, accountAuthToken] = await Promise.all([getMarketplaceSession(), getMarketplaceAuthToken()]);
+    const signedInCustomer = !!session && !!accountAuthToken && session.role === 'customer' && session.apiType === 'shop';
+    const isGuest = !signedInCustomer;
+    let authToken = signedInCustomer ? accountAuthToken! : '';
+    let channelToken = signedInCustomer ? session?.channelToken ?? siteConfig.channelToken : siteConfig.channelToken;
 
     let orderReservationActive = false;
     let cartReservationsConsumed = false;
@@ -303,6 +312,7 @@ export async function POST(request: Request) {
         quantity: number;
         customFields?: { marketplaceQuoteId?: string; marketplaceBookingId?: string; marketplaceRenewalBookingId?: string };
     }> = [];
+    let personalizationNotes: CustomerVendorNote[] = [];
     let cartToken = '';
     let orderId = '';
     let rewardReservationActive = false;
@@ -323,12 +333,20 @@ export async function POST(request: Request) {
     } | null = null;
     try {
         const input = await request.json() as CheckoutInput;
+        if (isGuest && input.guestCheckout !== true) return NextResponse.json({ message: 'Choose guest checkout or sign in before placing an order' }, { status: 401 });
+        if (isGuest && (input.quoteId || (input.items ?? []).some(item => item.bookingId || item.renewalBookingId) || Number(input.rewardCoins ?? 0) > 0 || input.couponCode)) {
+            return NextResponse.json({ message: 'Sign in to use quotations, bookings, coupons or reward coins' }, { status: 401 });
+        }
+        const emailAddress = cleanText(input.emailAddress, 255).toLowerCase();
+        if (isGuest && (emailAddress.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress))) {
+            return NextResponse.json({ message: 'Enter a valid email address', fieldErrors: { emailAddress: 'Enter a valid email address' } }, { status: 400 });
+        }
         let rewardCoins = Number(input.rewardCoins ?? 0);
         let couponCode = cleanText(input.couponCode, 40).toUpperCase();
         if (!Number.isInteger(rewardCoins) || rewardCoins < 0) {
             return NextResponse.json({ message: 'Reward coins must be a whole number' }, { status: 400 });
         }
-        const customerNotes = normalizeCustomerNotes(input.customerNotes);
+        let customerNotes = normalizeCustomerNotes(input.customerNotes);
         checkoutItems = (input.items ?? []).map(item => {
             const bookingId = cleanText(item.bookingId, 120);
             const renewalBookingId = cleanText(item.renewalBookingId, 120);
@@ -349,7 +367,7 @@ export async function POST(request: Request) {
         cartToken = String(input.cartToken ?? '').trim();
         const quoteId = cleanText(input.quoteId, 120);
         const listingQuote = quoteId
-            ? await getMarketplaceListingQuote(quoteId, authToken, session.channelToken)
+            ? await getMarketplaceListingQuote(quoteId, authToken, channelToken)
             : null;
         if (listingQuote) {
             checkoutItems = [{
@@ -361,6 +379,7 @@ export async function POST(request: Request) {
             rewardCoins = 0;
             couponCode = '';
         }
+        if (!cartToken && !listingQuote && checkoutItems.some(item => !item.customFields?.marketplaceBookingId && !item.customFields?.marketplaceRenewalBookingId)) throw new Error('Refresh your basket before checkout so product options and personalization can be validated');
         const requiresShipping = listingQuote
             ? listingQuote.requiresShipping !== false
             : input.requiresShipping !== false;
@@ -380,19 +399,24 @@ export async function POST(request: Request) {
         const requiredAddressFields = {
             fullName: normalizedAddress.fullName ? undefined : 'Full name is required',
             phoneNumber: normalizedAddress.phoneNumber ? undefined : 'Mobile number is required',
-            streetLine1: normalizedAddress.streetLine1 ? undefined : 'Street address is required',
-            city: normalizedAddress.city ? undefined : 'City is required',
             ...(requiresShipping ? {
+                streetLine1: normalizedAddress.streetLine1 ? undefined : 'Street address is required',
+                city: normalizedAddress.city ? undefined : 'City is required',
                 province: normalizedAddress.province ? undefined : 'Province is required',
                 postalCode: normalizedAddress.postalCode ? undefined : 'Postal code is required',
             } : {}),
         };
         const fieldErrors = Object.fromEntries(Object.entries(requiredAddressFields).filter((entry): entry is [string, string] => Boolean(entry[1])));
+        if (isGuest && !/^\+?\d{7,15}$/.test(normalizedAddress.phoneNumber.replace(/[ ()-]/g, ''))) fieldErrors.phoneNumber = 'Enter a valid mobile number';
+        if (isGuest && normalizedAddress.fullName.length > 250) fieldErrors.fullName = 'Use a full name of 250 characters or fewer';
         if (Object.keys(fieldErrors).length) {
             return NextResponse.json({ message: 'Complete the highlighted required fields', fieldErrors }, { status: 400 });
         }
 
-        const channelToken = session.channelToken;
+        if (isGuest) {
+            const guest = await getGuestCheckoutAccess();
+            authToken = guest.authToken; channelToken = guest.channelToken;
+        }
         const active = await authenticatedVendureRequest<{ activeOrder: ActiveOrderResult | null }>(
             'shop', authToken, activeOrderQuery, undefined, channelToken,
         );
@@ -405,7 +429,7 @@ export async function POST(request: Request) {
             throw new Error(`Your active order is in ${activeOrder?.state ?? 'an unavailable state'}. Open your orders or contact support before trying again`);
         }
         if (recoveryAction === 'RESET') {
-            if (activeOrder?.id) {
+            if (signedInCustomer && activeOrder?.id) {
                 await authenticatedVendureRequest(
                     'shop',
                     authToken,
@@ -428,7 +452,7 @@ export async function POST(request: Request) {
         }
 
         if (cartToken) {
-            for (const item of checkoutItems) {
+            for (const item of groupCartItems(checkoutItems.map(item => ({ ...item, variantId: item.productVariantId })))) {
                 await authenticatedVendureRequest(
                     'shop',
                     authToken,
@@ -447,20 +471,22 @@ export async function POST(request: Request) {
 
         if (cartToken) {
             const prepared = await authenticatedVendureRequest<{
-                prepareMarketplaceCartCheckout: { orderId: string; code: string; state: string };
+                prepareMarketplaceCartCheckout: { orderId: string; code: string; state: string; personalizationNotes?: CustomerVendorNote[] };
             }>(
                 'shop',
                 authToken,
                 prepareCartCheckoutMutation,
                 {
                     cartToken,
-                    items: checkoutItems.map(item => ({
-                        variantId: item.productVariantId,
+                    items: (input.items ?? []).map(item => ({
+                        variantId: String(item.variantId ?? ''),
                         quantity: item.quantity,
+                        personalization: item.personalization,
                     })),
                 },
                 channelToken,
             );
+            personalizationNotes = prepared.prepareMarketplaceCartCheckout.personalizationNotes ?? [];
             orderId = prepared.prepareMarketplaceCartCheckout.orderId;
             cartReservationsConsumed = true;
             orderReservationActive = true;
@@ -474,6 +500,24 @@ export async function POST(request: Request) {
             orderId = added.addItemsToOrder.order.id;
         }
 
+        orderReservationActive = true;
+        if (isGuest) {
+            const [firstName, ...lastNames] = normalizedAddress.fullName.split(/\s+/);
+            const guestCustomer = await authenticatedVendureRequest<{ setCustomerForOrder: OrderResult }>('shop', authToken, `
+                mutation GuestOrderCustomer($input: CreateCustomerInput!) {
+                    setCustomerForOrder(input: $input) { __typename ... on Order { id code state } ... on ErrorResult { errorCode message } }
+                }
+            `, { input: { emailAddress, firstName, lastName: lastNames.join(' '), phoneNumber: normalizedAddress.phoneNumber } }, channelToken);
+            if (guestCustomer.setCustomerForOrder.__typename === 'EmailAddressConflictError') throw new Error('Please sign in to use this email address, or use another email for guest checkout.');
+            assertOrder(guestCustomer.setCustomerForOrder, 'Unable to save guest contact details');
+        }
+
+        for (const item of personalizationNotes) {
+            const current = customerNotes.find(note => note.vendorId === item.vendorId);
+            if (current) current.note = [current.note, item.note].join('\n');
+            else customerNotes.push(item);
+        }
+        if (customerNotes.some(item => item.note.length > 40000)) throw new Error('There are too many personalization instructions in this basket');
         if (customerNotes.length) {
             const noted = await authenticatedVendureRequest<{ setOrderCustomFields: OrderResult }>(
                 'shop',
@@ -499,8 +543,8 @@ export async function POST(request: Request) {
                 input: {
                     ...normalizedAddress,
                     countryCode: 'PK',
-                    defaultShippingAddress: true,
-                    defaultBillingAddress: true,
+                    defaultShippingAddress: requiresShipping,
+                    defaultBillingAddress: requiresShipping,
                 },
             },
             channelToken,
@@ -657,6 +701,7 @@ export async function POST(request: Request) {
             };
         });
         return NextResponse.json({
+            guestCheckout: isGuest,
             id: order.id,
             code: order.code,
             state: order.state,
@@ -696,7 +741,7 @@ export async function POST(request: Request) {
                     authToken,
                     releaseRewardRedemptionMutation,
                     { orderId, reason: 'Checkout failed before order placement' },
-                    session.channelToken,
+                    channelToken,
                 );
                 rewardReservationActive = false;
             } catch {
@@ -710,7 +755,7 @@ export async function POST(request: Request) {
                     authToken,
                     releaseCouponMutation,
                     { orderId, reason: 'Checkout failed before order placement' },
-                    session.channelToken,
+                    channelToken,
                 );
                 couponReservationActive = false;
             } catch {
@@ -725,7 +770,7 @@ export async function POST(request: Request) {
                     authToken,
                     transitionMutation,
                     { state: 'Cancelled' },
-                    session.channelToken,
+                    channelToken,
                 );
                 orderReservationReleased = cancelled.transitionOrderToState.__typename === 'Order';
             } catch {
@@ -734,7 +779,7 @@ export async function POST(request: Request) {
         }
         if (cartReservationsConsumed && orderReservationReleased && cartToken) {
             try {
-                for (const item of checkoutItems) {
+                for (const item of groupCartItems(checkoutItems.map(item => ({ ...item, variantId: item.productVariantId })))) {
                     await authenticatedVendureRequest(
                         'shop',
                         authToken,
@@ -746,7 +791,7 @@ export async function POST(request: Request) {
                                 quantity: item.quantity,
                             },
                         },
-                        session.channelToken,
+                        channelToken,
                     );
                 }
             } catch {

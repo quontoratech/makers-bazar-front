@@ -19,6 +19,7 @@ import {
     X,
 } from 'lucide-react';
 import Link from 'next/link';
+import { CartLink } from '@/features/cart/components/cart-link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -53,7 +54,7 @@ function StockAlertNotification({ item, onClose }: { item: InventoryItem; onClos
                 <strong className="block truncate text-sm text-[#263830]">{item.productName}</strong>
                 <span className="mt-1 block truncate text-xs text-[#718079]">{item.variantName} · {item.sku}</span>
                 <span className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-[11px] font-semibold text-[#52635c]">
-                    <span>{isOutOfStock ? 'Out of stock' : 'Low stock'}</span>
+                    <span>{isOutOfStock ? 'Restock to show this item in the shop' : 'Low stock — restock soon'}</span>
                     <span>{item.availableStock} available</span>
                     <span>{item.stockAllocated} reserved</span>
                     <span>Alert at {item.lowStockThreshold}</span>
@@ -320,6 +321,8 @@ export function DashboardSidebar({
                         {workspaceSearch.trim() && role === 'vendor' ? <div className="absolute left-0 right-0 top-12 z-50 overflow-hidden rounded-md border border-[#dbe3df] bg-white shadow-lg">{productSearchResults.length ? productSearchResults.map(item => <Link key={item.productId} href={`/dashboard/vendor/products/${item.productId}/edit`} onClick={() => setWorkspaceSearch('')} className="flex items-center justify-between gap-3 border-b border-[#edf1ef] px-4 py-3 last:border-0 hover:bg-[#f7faf8]"><span className="min-w-0"><strong className="block truncate text-sm text-[#263830]">{item.productName}</strong><span className="mt-1 block truncate text-xs text-[#718079]">{item.variantName} · {item.sku}</span></span><span className="text-xs font-bold text-[#255038]">Edit</span></Link>) : <div className="px-4 py-4 text-sm text-[#718079]">No matching products</div>}</div> : null}
                     </div>
                     <div className="ml-auto flex items-center gap-2">
+                        {role === 'customer' ? <CartLink /> : null}
+                        <Link href="/help" aria-label="Customer support" title="Help & Support" className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-2 text-xs font-bold text-[#255038] hover:bg-[#edf3f0] focus-visible:outline-2 focus-visible:outline-[#255038]"><LifeBuoy aria-hidden="true" className="size-5" /><span>Support</span></Link>
                         <span className="hidden text-xs font-bold text-[#66766f] xl:inline">{roleLabels[role]}</span>
                         <div className="relative">
                             <button type="button" onClick={toggleNotifications} className="relative grid size-10 place-items-center text-[#40544b] hover:bg-[#edf3f0]" aria-label="Notifications" title="Notifications" aria-expanded={notificationsOpen}>

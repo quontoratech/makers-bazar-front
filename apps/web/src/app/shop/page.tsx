@@ -1,22 +1,27 @@
+import { catalogBehaviorProductType, matchesCatalogProductType } from '@/features/catalog/product-type-filter';
+import { shopperProductTypeLabel } from '@/features/catalog/category-labels';
+import { alternativeCatalogProducts } from '@/features/search/catalog-search';
 import {
     ArrowRight,
-    ChevronDown,
     ChevronLeft,
     ChevronRight,
-    Search,
-    SlidersHorizontal,
     Sparkles,
     Store,
+    X,
 } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { Button } from '@marketplace/ui';
-import { DeferredStickyPanel } from '@/components/storefront/deferred-sticky-panel';
+import { CatalogFilterDrawer } from '@/features/catalog/components/catalog-filter-drawer';
+import { catalogDeals } from '@/features/catalog/services/catalog-deals';
+import { shopCategoryLinks } from '@/features/catalog/shop-category-links';
+import { ShopCategoryNavigation } from '@/components/storefront/shop-category-navigation';
+import { getMarketplaceLocation } from '@/features/location/services/location.server';
+import { RecentlyViewedProducts } from '@/features/catalog/components/recently-viewed-products';
 import { ProductCard } from '@/components/storefront/product-card';
 import { StorefrontShell } from '@/components/storefront/storefront-shell';
+import { locationPromptScopeForListingType, locationPromptScopeForProductType } from '@/features/location/location-prompt-policy';
 import { getMarketplaceArticles } from '@/features/content/services/marketplace-articles.service';
 import {
     MarketplaceCatalogFilter,
@@ -24,6 +29,7 @@ import {
     MarketplaceCategoryMenuNode,
     catalogProductSummary,
     getMarketplaceCategoryTree,
+    getMarketplaceCategoryListingType,
     getMarketplaceProductCategories,
     getMarketplaceProducts,
     getMarketplaceVendors,
@@ -51,22 +57,6 @@ const availabilityOptions = [
     { value: 'BACKORDER', label: 'Backorder allowed' },
 ];
 
-const ratingOptions = [
-    { value: '', label: 'Any rating' },
-    { value: '4.5', label: '4.5 stars and up' },
-    { value: '4', label: '4 stars and up' },
-    { value: '3', label: '3 stars and up' },
-];
-
-const deliveryOptions = [
-    { value: '', label: 'Any delivery time' },
-    { value: '0', label: 'Instant' },
-    { value: '1', label: 'Up to 1 day' },
-    { value: '2', label: 'Up to 2 days' },
-    { value: '5', label: 'Up to 5 days' },
-    { value: '10', label: 'Up to 10 days' },
-];
-
 const dietarySeeds = ['Halal', 'Vegetarian', 'Vegan', 'Gluten-free', 'Dairy-free', 'Nut-free', 'Sugar-free'];
 const productsPerPage = 30;
 
@@ -78,35 +68,49 @@ export default async function ShopPage({
     const params = await searchParams;
     const query = paramValue(params, 'q');
     const sort = parseSort(params);
+    const handmade = paramValue(params, 'type').toLowerCase() === 'handmade';
     const filter = buildCatalogFilter(params);
-    const [allCatalog, vendors, definitions, stories, categoryTree] = await Promise.all([
+    const [allCatalog, vendors, definitions, stories, categoryTree, deliveryLocation] = await Promise.all([
         getMarketplaceProducts({ sort: 'POPULARITY' }),
         getMarketplaceVendors(),
         getMarketplaceProductCategories(),
         getMarketplaceArticles(),
         getMarketplaceCategoryTree(),
+        getMarketplaceLocation(),
     ]);
     const categoryDefinitions = definitions;
     const selectedCategory = categoryDefinitions.find(category => category.code === filter.categoryCode);
     const selectedTreeCategory = flattenCategoryTree(categoryTree).find(category => category.code === filter.categoryCode);
     const selectedCategoryType = selectedCategory?.productType
         ?? categoryDefinitions.find(category => filter.categoryCode === category.code || filter.categoryCode?.startsWith(`${category.code}/`))?.productType;
-    if (filter.categoryCode && (!selectedCategory && !selectedTreeCategory || (filter.productType && selectedCategoryType && normalizeCode(selectedCategoryType) !== normalizeCode(filter.productType)))) {
+    if (filter.categoryCode && (!selectedCategory && !selectedTreeCategory || (filter.productType && selectedCategoryType && normalizeCode(selectedCategoryType) !== catalogBehaviorProductType(filter.productType)))) {
         redirect(shopHrefWithout(params, ['category', 'page']));
     }
-    const visibleCategoryDefinitions = filter.productType
-        ? categoryDefinitions.filter(category => normalizeCode(category.productType) === normalizeCode(filter.productType))
-        : categoryDefinitions;
-    const filteredCatalog = filterAndSortCatalogProducts(allCatalog, filter, query, sort);
+    // Nested categories can override their parent, such as custom digital design services.
+    // Use the actual category template for the location prompt.
+    const locationPromptScope = selectedTreeCategory && !filter.productType
+        ? locationPromptScopeForListingType(await getMarketplaceCategoryListingType(selectedTreeCategory.id))
+        : locationPromptScopeForProductType(filter.productType ?? selectedCategoryType);
+    const filteredCatalog = filterAndSortCatalogProducts(paramValue(params, 'sale') === '1' ? catalogDeals(allCatalog) : allCatalog, filter, query, sort);
     const allResultProducts = filteredCatalog.map(catalogProductSummary);
-    const collectionCards = buildCollectionCards(visibleCategoryDefinitions, allCatalog);
+    const collectionCards = shopCategoryLinks(categoryTree.length ? categoryTree : categoryDefinitions.map(category => ({ ...category, slug: category.code })));
     const productTypes = buildProductTypeOptions(categoryDefinitions, allCatalog);
     const selectedProductType = productTypes.find(type => normalizeCode(type.value) === normalizeCode(filter.productType));
-    const locationOptions = uniqueValues(allCatalog.flatMap(product => [product.location, ...(product.vendorLocations ?? [])]).filter(Boolean));
     const vendorOptions = buildVendorOptions(vendors, allCatalog);
     const dietaryOptions = buildDietaryOptions(allCatalog);
     const activeFilterCount = countActiveFilters(params);
     const filterKey = buildFilterKey(params);
+    const filterCategories = categoryTree.length
+        ? flattenCategoryTree(categoryTree).map(category => ({ code: category.code, name: `${'— '.repeat(category.level ?? 0)}${category.name}` }))
+        : categoryDefinitions.map(category => ({ code: category.code, name: category.name }));
+    const catalogTitle = selectedCategory?.name ?? selectedTreeCategory?.name
+        ?? (query ? `Results for “${query}”` : selectedProductType ? `${selectedProductType.label} from local makers` : 'Products across the Bazar');
+    const categoryDescription = selectedTreeCategory?.description ?? selectedCategory?.description;
+    const chips = buildActiveFilterChips(params, {
+        category: selectedCategory?.name ?? selectedTreeCategory?.name,
+        type: selectedProductType?.label,
+        vendor: vendorOptions.find(vendor => vendor.slug === filter.vendorSlug)?.name,
+    });
 
     const totalResults = allResultProducts.length;
     const totalPages = Math.max(1, Math.ceil(totalResults / productsPerPage));
@@ -117,158 +121,42 @@ export default async function ShopPage({
     const resultProducts = allResultProducts.slice(pageStart ? pageStart - 1 : 0, pageEnd);
     const paginationPages = buildPaginationPages(currentPage, totalPages);
 
-    return (
-        <StorefrontShell>
-            <section className="relative overflow-hidden border-b border-border bg-background">
-                <div className="pointer-events-none absolute -right-24 -top-36 size-[420px] rounded-full bg-gold/10 blur-3xl" />
-                <div className="pointer-events-none absolute -bottom-44 left-[8%] size-[360px] rounded-full bg-primary/5 blur-3xl" />
-                <div className="relative mx-auto max-w-[1440px] px-5 py-10 sm:px-8 md:py-14 lg:px-12">
-                    <nav className="mb-8 flex items-center gap-2 text-xs tracking-wide text-muted-foreground" aria-label="Breadcrumb">
-                        <Link href="/" className="transition hover:text-primary">Home</Link>
-                        <span>/</span>
-                        <span className="font-semibold text-primary">Shop</span>
-                    </nav>
-                    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(380px,520px)] lg:items-end">
-                        <div>
-                            <p className="eyebrow">Made by independent makers</p>
-                            <h1 className="mt-3 max-w-3xl text-[3.25rem] leading-[0.94] text-primary sm:text-[4.5rem]">
-                                {selectedCategory?.name ?? selectedTreeCategory?.name ?? (query ? `Results for “${query}”` : selectedProductType ? `${selectedProductType.label} from local makers.` : 'Objects with a story.')}
-                            </h1>
-                            <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-                                Shop thoughtful products, small-batch food and original experiences from approved makers across Pakistan.
-                            </p>
-                        </div>
-                        <div className="rounded-[1.75rem] border border-gold/35 bg-card/90 p-3 shadow-[0_24px_70px_rgba(30,72,49,0.08)] backdrop-blur">
-                            <form action="/shop" className="relative">
-                                <Search className="pointer-events-none absolute left-5 top-1/2 size-5 -translate-y-1/2 text-primary/65" />
-                                <input
-                                    type="search"
-                                    name="q"
-                                    defaultValue={query}
-                                    placeholder="What are you looking for?"
-                                    className="h-14 w-full rounded-2xl border border-border bg-background pl-[3.25rem] pr-28 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-gold focus:ring-4 focus:ring-gold/10"
-                                />
-                                <Button type="submit" size="sm" className="absolute right-2 top-2 h-10 rounded-xl px-5">
-                                    Search
-                                </Button>
-                            </form>
-                            <div className="mt-3 flex flex-wrap gap-2 px-2 pb-1">
-                                {([
-                                    ['Artisan', '/shop?type=physical#products'],
-                                    ['Food', '/shop?type=perishable#products'],
-                                    ['Digital', '/shop?type=digital#products'],
-                                    ['Services', '/shop?type=service#products'],
-                                ] as const).map(([label, href]) => (
-                                    <Link key={label} href={href} className="rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold text-primary transition hover:border-gold hover:bg-gold/10">
-                                        {label}
-                                    </Link>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
+    // Keep location, product type, category, vendor and dietary requirements for every recommendation.
+    let alternativePool = totalResults ? [] : filterAndSortCatalogProducts(paramValue(params, 'sale') === '1' ? catalogDeals(allCatalog) : allCatalog, filter, '', sort).filter(catalogProductHasSaleableStock);
+    let broadenedAlternatives = false;
+    const optionalFilterKeys = ['minPrice', 'maxPrice', 'rating', 'deliveryTime', 'dateFrom', 'dateTo', 'availability', 'sale'];
+    if (!totalResults && !alternativePool.length) {
+        const { minPrice, maxPrice, ratingMin, deliveryTimeMaxDays, dateFrom, dateTo, availability, ...requiredFilters } = filter;
+        alternativePool = filterAndSortCatalogProducts(allCatalog, requiredFilters, '', sort).filter(catalogProductHasSaleableStock);
+        broadenedAlternatives = alternativePool.length > 0 && optionalFilterKeys.some(key => Boolean(paramValue(params, key)));
+    }
+    const alternatives = alternativeCatalogProducts(alternativePool, query, 8);
+    const ResultsHeading = query ? 'h1' : 'h2';
 
-            {collectionCards.length ? <section className="border-b border-border bg-background py-12 md:py-16">
-                <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-                    <div className="mb-8 flex items-end justify-between gap-4">
-                        <div>
-                            <p className="eyebrow">Explore the Bazar</p>
-                            <h2 className="mt-2 text-3xl text-primary sm:text-4xl">Find your corner of the Bazar</h2>
-                        </div>
-                        <Link href="/vendors" className="hidden items-center gap-2 text-sm font-semibold text-primary hover:text-clay sm:inline-flex">
-                            Vendor shops <ArrowRight className="size-4" />
-                        </Link>
-                    </div>
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                        {collectionCards.slice(0, 12).map((collection, index) => (
-                            <Link
-                                key={collection.code}
-                                href={categoryShopHref(collection.code, collection.productType)}
-                                className={`group relative min-w-0 overflow-hidden rounded-2xl bg-secondary ${index === 0 || index === 7 ? 'h-[250px] lg:col-span-2' : 'h-[250px]'}`}
-                            >
-                                    <Image
-                                        src={collection.image}
-                                        alt=""
-                                        fill
-                                        unoptimized={/^https?:\/\//i.test(collection.image)}
-                                        className="object-cover transition duration-700 group-hover:scale-105"
-                                        sizes="(max-width: 768px) 90vw, 33vw"
-                                    />
-                                <span className="absolute inset-0 bg-gradient-to-t from-forest-deep/90 via-forest-deep/5 to-transparent transition duration-500 group-hover:from-forest-deep/80" />
-                                <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-ivory">
-                                    <span>
-                                        <span className="block font-display text-[1.7rem] leading-tight">{collection.name}</span>
-                                        <span className="mt-1 block text-xs text-ivory/70">{collection.count} curated listing{collection.count === 1 ? '' : 's'}</span>
-                                    </span>
-                                    <span className="grid size-9 shrink-0 place-items-center rounded-full border border-ivory/40 bg-ivory/10 transition group-hover:bg-ivory group-hover:text-primary"><ArrowRight className="size-4" /></span>
-                                </span>
-                            </Link>
-                        ))}
-                    </div>
+
+    return (
+        <StorefrontShell locationPromptScope={locationPromptScope}>
+            {!query ? <section aria-labelledby="shop-categories-title" className="bg-background pb-8 md:pb-12">
+                <div className={`bg-primary px-6 pt-8 text-center text-ivory sm:pt-10 ${collectionCards.length ? 'pb-24 md:pb-28' : 'pb-10'}`}>
+                    <h1 id="shop-categories-title" className="font-display text-[2.5rem] font-semibold leading-tight sm:text-5xl md:text-6xl">{handmade ? 'Handmade from local makers' : 'Explore the Bazar'}</h1>
+                    <p className="mx-auto mt-3 max-w-3xl text-sm leading-6 text-ivory/90 sm:text-base">{handmade ? 'Explore artisan listings and products marked handmade or hand-finished by their makers.' : 'Discover original finds, thoughtful gifts and everyday favourites from independent makers.'}</p>
                 </div>
+                {collectionCards.length ? <ShopCategoryNavigation categories={collectionCards} selectedCategory={filter.categoryCode} /> : null}
             </section> : null}
 
-            <section id="products" className="scroll-mt-32 bg-sand/25">
-            <div className="mx-auto max-w-[1520px] px-5 py-12 sm:px-8 lg:px-10 lg:py-16 xl:px-12">
-                <div className="mb-9 flex flex-col gap-4 border-b border-border pb-7 sm:flex-row sm:items-end sm:justify-between">
-                    <div>
-                        <p className="eyebrow">The Makers Bazar edit</p>
-                        <h2 className="mt-2 text-3xl text-primary sm:text-4xl">Products across the Bazar</h2>
-                        <p className="mt-2 text-sm leading-6 text-muted-foreground">Every listing comes from a maker reviewed by The Makers Bazar.</p>
+            <section id="products" aria-labelledby="catalog-results-title" className={`scroll-mt-40 bg-background pb-12 md:pb-16 ${query ? 'pt-6 sm:pt-9' : 'pt-3'}`}>
+                <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+                    <ResultsHeading id="catalog-results-title" className="mb-5 break-words text-center font-display text-2xl font-semibold leading-tight text-primary sm:text-4xl">{catalogTitle}</ResultsHeading>
+                    {categoryDescription ? <p className="mx-auto -mt-3 mb-6 max-w-2xl text-center text-sm leading-6 text-muted-foreground">{categoryDescription}</p> : null}
+                    <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                        <CatalogFilterDrawer key={`${filterKey}:${JSON.stringify(deliveryLocation)}`} deliveryLocation={deliveryLocation} params={params} categories={filterCategories} productTypes={productTypes} dietaryOptions={dietaryOptions} availabilityOptions={availabilityOptions} activeFilterCount={activeFilterCount} />
+                        <div className="flex flex-wrap items-center gap-3 sm:gap-5"><p aria-live="polite" className="text-xs text-muted-foreground sm:text-sm">{totalResults ? <>Showing <strong className="text-foreground">{pageStart}–{pageEnd}</strong> of <strong className="text-foreground">{totalResults}</strong> results</> : 'No matching results'}</p></div>
                     </div>
-                    <p className="text-sm text-muted-foreground">
-                        Showing <strong className="text-primary">{pageStart}–{pageEnd}</strong> of <strong className="text-primary">{totalResults}</strong> results
-                    </p>
-                </div>
-                <div className="grid gap-8 lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[360px_minmax(0,1fr)]">
-                <aside className="relative hidden lg:block">
-                    <DeferredStickyPanel className="rounded-2xl border border-[#dfd1ae] bg-[#FDF9E9] p-6 shadow-[0_14px_45px_rgba(30,72,49,0.05)]">
-                        <FilterPanel
-                            key={`desktop-${filterKey}`}
-                            params={params}
-                            categories={visibleCategoryDefinitions}
-                            productTypes={productTypes}
-                            locations={locationOptions}
-                            vendors={vendorOptions}
-                            dietaryOptions={dietaryOptions}
-                            activeFilterCount={activeFilterCount}
-                        />
-                    </DeferredStickyPanel>
-                </aside>
-
-                <section aria-label="Catalog results" className="min-w-0">
-                    <details className="mb-5 overflow-hidden rounded-2xl border border-[#dfd1ae] bg-[#FDF9E9] lg:hidden">
-                        <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-bold text-primary">
-                            <span className="inline-flex items-center gap-2"><SlidersHorizontal className="size-4" /> Filters {activeFilterCount ? `(${activeFilterCount})` : ''}</span>
-                            <ChevronDown className="size-4" />
-                        </summary>
-                        <div className="border-t border-[#dfd1ae] p-5">
-                            <FilterPanel
-                                key={`mobile-${filterKey}`}
-                                params={params}
-                                categories={visibleCategoryDefinitions}
-                                productTypes={productTypes}
-                                locations={locationOptions}
-                                vendors={vendorOptions}
-                                dietaryOptions={dietaryOptions}
-                                activeFilterCount={activeFilterCount}
-                                compact
-                            />
-                        </div>
-                    </details>
-
-                    <div className="mb-6 flex min-h-10 flex-wrap items-center justify-end gap-3 border-b border-border pb-4">
-                        <div className="flex flex-wrap gap-2 text-xs font-semibold text-[#607069]">
-                            {query ? <span className="rounded-md bg-[#eef4f1] px-3 py-1.5">Keyword: {query}</span> : null}
-                            {selectedCategory ? <span className="rounded-md bg-[#eef4f1] px-3 py-1.5">{selectedCategory.name}</span> : null}
-                            {filter.location ? <span className="rounded-md bg-[#eef4f1] px-3 py-1.5">Location: {filter.location}</span> : null}
-                        </div>
-                    </div>
-
+                    {chips.length ? <div aria-label="Applied filters" className="mb-6 flex flex-wrap items-center gap-2">{chips.map(chip => <Link key={chip.key} href={chip.href} aria-label={`Remove ${chip.label} filter`} className="inline-flex max-w-full items-center gap-2 rounded-full border border-primary/15 bg-secondary px-3 py-1.5 text-xs font-semibold text-primary hover:border-primary/40"><span className="truncate">{chip.label}</span><X aria-hidden="true" className="size-3.5 shrink-0" /></Link>)}<Link href="/shop#products" className="px-2 py-1.5 text-xs font-semibold text-primary underline">Clear all</Link></div> : null}
+                    <div aria-label="Catalog results">
                     {resultProducts.length ? (
                         <>
-                            <div className="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 2xl:grid-cols-4">
+                            <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
                                 {resultProducts.map(product => <ProductCard key={product.id} product={product} />)}
                             </div>
                             {totalPages > 1 ? (
@@ -307,21 +195,31 @@ export default async function ShopPage({
                             ) : null}
                         </>
                     ) : (
-                        <div className="grid min-h-72 place-items-center border-y border-[#dce4e0] bg-[#fbfcfb] text-center">
-                            <div className="max-w-sm px-6">
-                                <Store className="mx-auto size-9 text-[#8a9b94]" />
-                                <h2 className="mt-4 text-xl font-black">No exact matches yet</h2>
-                                <p className="mt-2 text-sm leading-6 text-[#687770]">Try a broader keyword, remove a filter, or choose another delivery location from the header.</p>
-                                <Link href="/shop#products" className="mt-5 inline-flex h-10 items-center justify-center rounded-md bg-[#255038] px-4 text-sm font-bold text-white">
-                                    Clear filters
-                                </Link>
+                        <>
+                            <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl border border-primary/15 bg-card px-4 py-4 sm:gap-4 sm:px-5">
+                                <Store aria-hidden="true" className="hidden size-6 shrink-0 text-primary/60 sm:block" />
+                                <div className="min-w-0 flex-1 basis-48">
+                                    <h2 className="text-base font-semibold text-primary">No exact matches yet</h2>
+                                    <p className="mt-1 text-sm leading-6 text-muted-foreground">{alternatives.products.length ? 'Explore these alternatives or try another keyword.' : 'Try a different keyword or adjust your filters to discover more from our makers.'}</p>
+                                </div>
+                                <Link href={shopHrefWithout(params, ['q', 'page'])} className="hidden min-h-10 shrink-0 items-center gap-2 rounded-full border border-primary/20 px-4 text-sm font-semibold text-primary hover:bg-primary/5 sm:inline-flex">{query ? 'Browse without keyword' : 'Browse products'}<ArrowRight aria-hidden="true" className="size-4" /></Link>
                             </div>
-                        </div>
+                            {alternatives.products.length ? <section aria-labelledby="alternative-products-title" className="mt-6 sm:mt-7">
+                                <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+                                    <div><h2 id="alternative-products-title" className="font-display text-2xl font-semibold text-primary sm:text-3xl">{alternatives.related ? 'Related finds & more' : 'You might also like'}</h2>
+                                        {broadenedAlternatives ? <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">These alternatives use a wider price, offer and availability range. Your category, item type, maker, delivery area and dietary selections still apply.</p> : null}
+                                    </div>
+                                    <Link href={shopHrefWithout(params, ['q', 'page', ...(broadenedAlternatives ? optionalFilterKeys : [])])} className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-primary hover:underline">View more<ArrowRight aria-hidden="true" className="size-4" /></Link>
+                                </div>
+                                <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">{alternatives.products.map(product => <ProductCard key={product.id} product={catalogProductSummary(product)} />)}</div>
+                            </section> : null}
+                        </>
                     )}
-                </section>
+                    </div>
                 </div>
-            </div>
             </section>
+
+            <RecentlyViewedProducts products={allCatalog.map(catalogProductSummary)} />
 
             {stories.length ? <section className="border-t border-border bg-sand/45 py-10 sm:py-14">
                 <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
@@ -341,176 +239,6 @@ export default async function ShopPage({
                 </div>
             </section> : null}
         </StorefrontShell>
-    );
-}
-
-function FilterPanel({
-    params,
-    categories,
-    productTypes,
-    locations,
-    vendors,
-    dietaryOptions,
-    activeFilterCount,
-    compact = false,
-}: {
-    params: ShopSearchParams;
-    categories: CatalogCategoryDefinition[];
-    productTypes: Array<{ value: string; label: string }>;
-    locations: string[];
-    vendors: Array<{ id: string; slug: string; name: string }>;
-    dietaryOptions: string[];
-    activeFilterCount: number;
-    compact?: boolean;
-}) {
-    const selectedDietary = new Set(paramValues(params, 'dietary'));
-    const selectedVendor = paramValue(params, 'vendor');
-    const selectedLocation = paramValue(params, 'location');
-    const locationChoices = uniqueValues([selectedLocation, ...locations].filter(Boolean));
-    return (
-        <form action="/shop#products" className={compact ? 'space-y-5' : 'space-y-6'}>
-            <div className="flex items-center justify-between gap-3">
-                <h2 className="font-display text-2xl text-primary">Filters</h2>
-                {activeFilterCount ? <Link href="/shop#products" className="text-xs font-bold text-[#8c3a18] hover:text-[#8f3927]">Clear all</Link> : null}
-            </div>
-
-            <label className="block">
-                <span className="text-xs font-bold uppercase tracking-wide text-[#6f6b61]">Search</span>
-                <span className="relative mt-2 block">
-                    <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#746f64]" />
-                    <input
-                        type="search"
-                        name="q"
-                        defaultValue={paramValue(params, 'q')}
-                        className="h-12 w-full rounded-lg border border-[#ddcda9] bg-[#fffdf5] pl-11 pr-4 text-sm text-primary outline-none transition focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6]"
-                    />
-                </span>
-            </label>
-
-            <FilterSelect label="Category" name="category" value={paramValue(params, 'category')}>
-                <option value="">All categories</option>
-                {categories.map(category => <option key={category.code} value={category.code}>{category.name}</option>)}
-            </FilterSelect>
-
-            <FilterSelect label="Product type" name="type" value={paramValue(params, 'type')}>
-                <option value="">All product types</option>
-                {productTypes.map(type => <option key={type.value} value={type.value.toLowerCase()}>{type.label}</option>)}
-            </FilterSelect>
-
-            <FilterSelect label="Vendor" name="vendor" value={selectedVendor}>
-                <option value="">All vendors</option>
-                {vendors.map(vendor => <option key={vendor.id} value={vendor.slug}>{vendor.name}</option>)}
-            </FilterSelect>
-
-            <FilterSelect label="Location" name="location" value={selectedLocation}>
-                <option value="">Any location</option>
-                {locationChoices.map(location => <option key={location} value={location}>{location}</option>)}
-            </FilterSelect>
-
-            <div>
-                <span className="text-xs font-bold uppercase tracking-wide text-[#6f6b61]">Price</span>
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                    <input
-                        type="number"
-                        min="0"
-                        name="minPrice"
-                        defaultValue={paramValue(params, 'minPrice')}
-                        placeholder="Min"
-                        className="h-12 min-w-0 rounded-lg border border-[#ddcda9] bg-[#fffdf5] px-3 text-sm text-primary outline-none transition focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6]"
-                    />
-                    <input
-                        type="number"
-                        min="0"
-                        name="maxPrice"
-                        defaultValue={paramValue(params, 'maxPrice')}
-                        placeholder="Max"
-                        className="h-12 min-w-0 rounded-lg border border-[#ddcda9] bg-[#fffdf5] px-3 text-sm text-primary outline-none transition focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6]"
-                    />
-                </div>
-            </div>
-
-            <FilterSelect label="Rating" name="rating" value={paramValue(params, 'rating')}>
-                {ratingOptions.map(option => <option key={option.value || 'any'} value={option.value}>{option.label}</option>)}
-            </FilterSelect>
-
-            <FilterSelect label="Availability" name="availability" value={paramValue(params, 'availability')}>
-                {availabilityOptions.map(option => <option key={option.value || 'any'} value={option.value}>{option.label}</option>)}
-            </FilterSelect>
-
-            <FilterSelect label="Delivery time" name="deliveryTime" value={paramValue(params, 'deliveryTime')}>
-                {deliveryOptions.map(option => <option key={option.value || 'any'} value={option.value}>{option.label}</option>)}
-            </FilterSelect>
-
-            <div>
-                <span className="text-xs font-bold uppercase tracking-wide text-[#6f6b61]">Date</span>
-                <div className="mt-2 grid gap-2">
-                    <input
-                        type="date"
-                        name="dateFrom"
-                        defaultValue={paramValue(params, 'dateFrom')}
-                        className="h-12 rounded-lg border border-[#ddcda9] bg-[#fffdf5] px-3 text-sm text-primary outline-none transition focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6]"
-                    />
-                    <input
-                        type="date"
-                        name="dateTo"
-                        defaultValue={paramValue(params, 'dateTo')}
-                        className="h-12 rounded-lg border border-[#ddcda9] bg-[#fffdf5] px-3 text-sm text-primary outline-none transition focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6]"
-                    />
-                </div>
-            </div>
-
-            <div>
-                <span className="text-xs font-bold uppercase tracking-wide text-[#6f6b61]">Dietary tags</span>
-                <div className="mt-2 grid gap-2">
-                    {dietaryOptions.map(tag => (
-                        <label key={tag} className="flex items-center gap-3 text-sm font-semibold text-[#40534b]">
-                            <input
-                                type="checkbox"
-                                name="dietary"
-                                value={tag}
-                                defaultChecked={selectedDietary.has(tag)}
-                                className="size-4 rounded border-[#aebcb6] accent-[#255038]"
-                            />
-                            <span>{tag}</span>
-                        </label>
-                    ))}
-                </div>
-            </div>
-
-            <FilterSelect label="Sort" name="sort" value={parseSort(params)}>
-                {sortOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-            </FilterSelect>
-
-            <Button type="submit" className="w-full">
-                <SlidersHorizontal className="size-4" />
-                Apply filters
-            </Button>
-        </form>
-    );
-}
-
-function FilterSelect({
-    label,
-    name,
-    value,
-    children,
-}: {
-    label: string;
-    name: string;
-    value: string;
-    children: ReactNode;
-}) {
-    return (
-        <label className="block">
-            <span className="text-xs font-bold uppercase tracking-wide text-[#6f6b61]">{label}</span>
-            <select
-                name={name}
-                defaultValue={value}
-                className="mt-2 h-12 w-full rounded-lg border border-[#ddcda9] bg-[#fffdf5] px-3 text-sm font-semibold text-primary outline-none transition focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6]"
-            >
-                {children}
-            </select>
-        </label>
     );
 }
 
@@ -584,7 +312,7 @@ function filterAndSortCatalogProducts(
 
 function matchesCatalogProductFilters(product: CatalogProduct, filter: MarketplaceCatalogFilter) {
     if (filter.categoryCode && !matchesCategoryFilter(product, filter.categoryCode)) return false;
-    if (filter.productType && normalizeCode(product.productType) !== normalizeCode(filter.productType)) return false;
+    if (filter.productType && !matchesCatalogProductType(product, filter.productType)) return false;
     if (filter.vendorId && String(product.vendorProfileId) !== filter.vendorId) return false;
     if (filter.vendorSlug) {
         const selectedVendor = slugValue(filter.vendorSlug);
@@ -791,28 +519,6 @@ function parseSort(params: ShopSearchParams): MarketplaceCatalogSort {
     return sortOptions.some(option => option.value === sort) ? sort as MarketplaceCatalogSort : 'RELEVANCE';
 }
 
-function buildCollectionCards(categories: CatalogCategoryDefinition[], products: CatalogProduct[]) {
-    return categories.flatMap(category => {
-        const matches = products.filter(product => matchesCategoryFilter(product, category.code));
-        if (!matches.length) return [];
-        return [{
-            code: category.code,
-            name: category.name,
-            productType: category.productType,
-            count: matches.length,
-            image: catalogProductSummary(matches[0]!).image,
-        }];
-    });
-}
-
-function categoryShopHref(categoryCode: string, productType: string) {
-    const nextParams = new URLSearchParams({
-        category: categoryCode,
-        type: productType.toLowerCase(),
-    });
-    return `/shop?${nextParams.toString()}#products`;
-}
-
 function shopHrefWithout(params: ShopSearchParams, excludedKeys: string[]) {
     const nextParams = new URLSearchParams();
     for (const [key, rawValue] of Object.entries(params)) {
@@ -827,7 +533,7 @@ function shopHrefWithout(params: ShopSearchParams, excludedKeys: string[]) {
 }
 
 function buildProductTypeOptions(categories: CatalogCategoryDefinition[], products: CatalogProduct[]) {
-    const types = new Set<string>();
+    const types = new Set<string>(['HANDMADE']);
     for (const category of categories) types.add(category.productType);
     for (const product of products) types.add(product.productType);
     return [...types]
@@ -853,13 +559,7 @@ function buildDietaryOptions(products: CatalogProduct[]) {
     return uniqueValues(productTags.filter(tag => dietarySeeds.some(seed => seed.toLowerCase() === tag.toLowerCase()))).slice(0, 12);
 }
 
-function productTypeLabel(type: string) {
-    return type
-        .toLowerCase()
-        .split('_')
-        .map(part => part.charAt(0).toUpperCase() + part.slice(1))
-        .join(' ');
-}
+function productTypeLabel(type: string) { return shopperProductTypeLabel(type); }
 
 function paramValue(params: ShopSearchParams, key: string) {
     const value = params[key];
@@ -920,7 +620,7 @@ function buildPaginationPages(currentPage: number, totalPages: number): Array<nu
 }
 
 function countActiveFilters(params: ShopSearchParams) {
-    const keys = ['q', 'category', 'type', 'vendor', 'location', 'availability', 'minPrice', 'maxPrice', 'rating', 'deliveryTime', 'dateFrom', 'dateTo'];
+    const keys = ['q', 'category', 'type', 'vendor', 'location', 'availability', 'minPrice', 'maxPrice', 'rating', 'deliveryTime', 'dateFrom', 'dateTo', 'sale'];
     return keys.filter(key => Boolean(paramValue(params, key))).length + paramValues(params, 'dietary').length;
 }
 
@@ -933,4 +633,29 @@ function buildFilterKey(params: ShopSearchParams) {
 
 function uniqueValues(values: string[]) {
     return [...new Set(values.map(value => value.trim()).filter(Boolean))].sort((left, right) => left.localeCompare(right));
+}
+
+function buildActiveFilterChips(params: ShopSearchParams, names: { category?: string; type?: string; vendor?: string }) {
+    const chips: Array<{ key: string; label: string; href: string }> = [];
+    const labels: Record<string, string> = { q: 'Search', category: 'Category', type: 'Type', vendor: 'Vendor', location: 'Location', availability: 'Availability', rating: 'Minimum rating', deliveryTime: 'Delivery days', dateFrom: 'From', dateTo: 'To' };
+    for (const [key, label] of Object.entries(labels)) {
+        const selected = paramValue(params, key);
+        if (!selected) continue;
+        const name = key === 'category' ? names.category : key === 'type' ? names.type : key === 'vendor' ? names.vendor : undefined;
+        chips.push({ key, label: `${label}: ${name || selected.replace(/_/g, ' ')}`, href: shopHrefWithout(params, [key, 'page']) });
+    }
+    if (paramValue(params, 'sale') === '1') chips.push({ key: 'sale', label: 'On sale', href: shopHrefWithout(params, ['sale', 'page']) });
+    if (paramValue(params, 'minPrice') || paramValue(params, 'maxPrice')) {
+        const min = paramValue(params, 'minPrice'), max = paramValue(params, 'maxPrice');
+        chips.push({ key: 'price', label: `Price: PKR ${min || '0'}${max ? `–${max}` : '+'}`, href: shopHrefWithout(params, ['minPrice', 'maxPrice', 'page']) });
+    }
+    for (const tag of [...new Set(paramValues(params, 'dietary'))]) {
+        const next = new URLSearchParams();
+        for (const [key, raw] of Object.entries(params)) {
+            if (key === 'page') continue;
+            for (const item of Array.isArray(raw) ? raw : raw ? [raw] : []) if (item && !(key === 'dietary' && item === tag)) next.append(key, item);
+        }
+        chips.push({ key: `dietary-${tag}`, label: tag, href: `/shop${next.size ? `?${next}` : ''}#products` });
+    }
+    return chips;
 }

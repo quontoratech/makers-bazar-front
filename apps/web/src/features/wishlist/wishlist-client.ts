@@ -28,7 +28,7 @@ export async function loadWishlists(force = false) {
     if (!force && pendingLoad) return pendingLoad;
     pendingLoad = fetch('/api/wishlists', { cache: 'no-store' })
         .then(async response => {
-            if (response.status === 403) return { lists: [], status: 403 };
+            if (response.status === 403) { publish([]); return { lists: [], status: 403 }; }
             const lists = await responseJson<MarketplaceWishlist[]>(response);
             publish(lists);
             return { lists, status: response.status };

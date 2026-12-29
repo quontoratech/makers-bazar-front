@@ -1,24 +1,28 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, Maximize2, RotateCcw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play, Maximize2, RotateCcw } from 'lucide-react';
 import Image from 'next/image';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { cn } from '@marketplace/ui';
 import { useProductVariantImage } from './product-variant-image-context';
 
 interface ProductMediaGalleryProps {
     images: string[];
+    videoUrl?: string;
     productName: string;
     unoptimized?: boolean;
     layout?: 'responsive' | 'desktop' | 'mobile';
 }
 
-export function ProductMediaGallery({ images, productName, unoptimized = false, layout = 'responsive' }: ProductMediaGalleryProps) {
+export function ProductMediaGallery({ images, videoUrl, productName, unoptimized = false, layout = 'responsive' }: ProductMediaGalleryProps) {
     const availableImages = useMemo(() => images.length ? images : ['/images/product-placeholder.svg'], [images]);
     const [activeIndex, setActiveIndex] = useState(0);
     const [zoomed, setZoomed] = useState(false);
+    const [videoSelected, setVideoSelected] = useState(false);
+    const [videoError, setVideoError] = useState(false);
     const { selectedImageUrl } = useProductVariantImage();
+    const previousVariantImage = useRef('');
 
     useEffect(() => {
         setActiveIndex(0);
@@ -26,15 +30,19 @@ export function ProductMediaGallery({ images, productName, unoptimized = false, 
     }, [images]);
 
     useEffect(() => {
-        if (!selectedImageUrl) return;
+        if (!selectedImageUrl || previousVariantImage.current === selectedImageUrl) return;
+        const changedVariantImage = !!previousVariantImage.current;
+        previousVariantImage.current = selectedImageUrl;
         const index = availableImages.findIndex(image => image === selectedImageUrl);
         if (index < 0) return;
         setActiveIndex(index);
+        if (changedVariantImage) setVideoSelected(false);
         setZoomed(false);
     }, [availableImages, selectedImageUrl]);
 
     const selectImage = (index: number) => {
         setActiveIndex(index);
+        setVideoSelected(false);
         setZoomed(false);
     };
 
@@ -67,12 +75,12 @@ export function ProductMediaGallery({ images, productName, unoptimized = false, 
                             'relative aspect-[4/5] w-[68px] shrink-0 overflow-hidden rounded-xl border-2 bg-secondary transition',
                             layout === 'desktop' && 'w-full',
                             layout === 'responsive' && 'md:w-full',
-                            activeIndex === index
+                            !videoSelected && activeIndex === index
                                 ? 'border-primary'
                                 : 'border-transparent hover:border-gold',
                         )}
                         aria-label={`View product image ${index + 1}`}
-                        aria-current={activeIndex === index ? 'true' : undefined}
+                        aria-current={!videoSelected && activeIndex === index ? 'true' : undefined}
                     >
                         <Image
                             src={image}
@@ -84,6 +92,7 @@ export function ProductMediaGallery({ images, productName, unoptimized = false, 
                         />
                     </button>
                 ))}
+                {videoUrl ? <button type="button" onClick={() => { setVideoSelected(true); setVideoError(false); }} aria-label="Watch product video" aria-current={videoSelected ? 'true' : undefined} className={cn('grid aspect-[4/5] w-[68px] shrink-0 place-content-center gap-1 rounded-xl border-2 bg-primary/10 text-primary md:w-full', videoSelected ? 'border-primary' : 'border-transparent hover:border-gold')}><Play className="mx-auto size-6" /><span className="text-[0.65rem] font-semibold">Video</span></button> : null}
             </div>
 
             <div className={cn(
@@ -92,6 +101,7 @@ export function ProductMediaGallery({ images, productName, unoptimized = false, 
                 layout === 'desktop' && 'order-2',
                 layout === 'responsive' && 'order-1 md:order-2',
             )}>
+                {videoSelected && videoUrl ? <div className="flex h-full flex-col items-center justify-center gap-4 bg-black p-3 text-white"><video key={videoUrl} src={videoUrl} controls playsInline preload="metadata" onError={() => setVideoError(true)} aria-label={`${productName} product video`} className="max-h-full w-full" />{videoError ? <p role="status" className="text-center text-sm">This video could not play. Please try another browser or contact the maker.</p> : null}</div> : <>
                 <button
                     type="button"
                     onClick={() => setZoomed(value => !value)}
@@ -148,6 +158,7 @@ export function ProductMediaGallery({ images, productName, unoptimized = false, 
                 <span className="absolute bottom-3 right-3 rounded-full bg-[#222222]/85 px-3 py-1 text-xs font-bold text-white">
                     {activeIndex + 1} / {availableImages.length}
                 </span>
+                </>}
             </div>
         </div>
     );

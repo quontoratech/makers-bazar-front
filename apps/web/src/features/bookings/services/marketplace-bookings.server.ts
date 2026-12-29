@@ -5,7 +5,7 @@ import type { MarketplaceRole } from '@marketplace/contracts';
 import { authenticatedVendureRequest } from '@/lib/auth/vendure-auth';
 import { MarketplaceBooking, MarketplaceBookingList } from '../types';
 
-const fields = `id details createdAt updatedAt customerId vendorProfileId orderId productVariantId availabilitySessionId eventTicketTypeId bookingType title startsAt endsAt quantity capacity status billingModel paidAt renewalReminderSentAt paymentStatus agreedPrice subscriptionClassName graceEndsAt renewalToken cancellationRequestedAt cancelledAt customerName customerEmail customerNote internalNote secureAccessReference`;
+const fields = `id details createdAt updatedAt customerId vendorProfileId orderId productVariantId availabilitySessionId eventTicketTypeId bookingType title startsAt endsAt quantity capacity status billingModel paidAt renewalReminderSentAt paymentStatus agreedPrice subscriptionClassName graceEndsAt renewalToken cancellationRequestedAt cancelledAt customerName customerEmail attendeeDetails ticketReference customerNote internalNote secureAccessReference`;
 
 export async function getMarketplaceBookings(role: Extract<MarketplaceRole, 'customer' | 'vendor'>, authToken: string, channelToken: string) {
     if (role === 'vendor') {

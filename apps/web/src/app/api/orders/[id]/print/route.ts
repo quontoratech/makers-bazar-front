@@ -166,7 +166,7 @@ function printPage(order: MarketplaceOrder, type: PrintableType) {
         </section>
         ${address.length ? `<section class="address"><p class="eyebrow">${escapeHtml(locationLabel)}</p>${address.map(line => `<p>${escapeHtml(line)}</p>`).join('')}</section>` : ''}
         ${documentBody(order, type)}
-        ${orderUsesShipping(order.fulfillmentType) && order.trackingCode ? `<section class="note"><p class="eyebrow">Tracking</p><p>${escapeHtml(order.trackingCode)}</p></section>` : ''}
+        ${orderUsesShipping(order.fulfillmentType) && order.trackingCode ? `<section class="note"><p class="eyebrow">Tracking</p><p>${escapeHtml(order.courierName || 'Courier')} · ${escapeHtml(order.trackingCode)}</p></section>` : ''}
         ${order.customerNote ? `<section class="note"><p class="eyebrow">Buyer Note</p><p>${escapeHtml(order.customerNote)}</p></section>` : ''}
         ${order.statusNote ? `<section class="note"><p class="eyebrow">Customer Note</p><p>${escapeHtml(order.statusNote)}</p></section>` : ''}
     </main>

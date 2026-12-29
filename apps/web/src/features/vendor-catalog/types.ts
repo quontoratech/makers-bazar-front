@@ -107,6 +107,8 @@ export interface CatalogOptionGroup {
     values: string[];
 }
 
+import type { ProductSizeGuide, ProductPersonalization } from './product-extras';
+
 export interface CatalogProduct {
     id: string;
     createdAt: string;
@@ -139,6 +141,8 @@ export interface CatalogProduct {
         attributes?: Record<string, unknown>;
         seo?: { title?: string; description?: string };
         stylingVideoUrl?: string;
+        sizeGuide?: ProductSizeGuide;
+        personalization?: ProductPersonalization;
         deliveryInformation?: string;
         shippingProfileId?: string;
         returnPolicy?: string;

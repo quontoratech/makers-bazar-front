@@ -14,7 +14,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     try {
         return NextResponse.json(await enableWishlistShare(auth.authToken, auth.session.channelToken, id, input.visibility));
     } catch (error) {
-        return NextResponse.json({ message: error instanceof Error ? error.message : 'Unable to share saved list' }, { status: 400 });
+        return NextResponse.json({ message: error instanceof Error ? error.message : 'Unable to share wishlist' }, { status: 400 });
     }
 }
 

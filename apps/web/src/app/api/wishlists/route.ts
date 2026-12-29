@@ -9,7 +9,7 @@ export async function GET() {
     try {
         return NextResponse.json(await getMyWishlists(auth.authToken, auth.session.channelToken));
     } catch (error) {
-        return NextResponse.json({ message: error instanceof Error ? error.message : 'Unable to load saved lists' }, { status: 400 });
+        return NextResponse.json({ message: error instanceof Error ? error.message : 'Unable to load wishlists' }, { status: 400 });
     }
 }
 
@@ -24,6 +24,6 @@ export async function POST(request: NextRequest) {
             description: input.description,
         }), { status: 201 });
     } catch (error) {
-        return NextResponse.json({ message: error instanceof Error ? error.message : 'Unable to create saved list' }, { status: 400 });
+        return NextResponse.json({ message: error instanceof Error ? error.message : 'Unable to create wishlist' }, { status: 400 });
     }
 }

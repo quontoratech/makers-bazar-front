@@ -83,6 +83,8 @@ export interface MarketplaceOrder {
     totalQuantity: number;
     shippingAddress?: Record<string, string>;
     trackingCode?: string;
+    courierName?: string;
+    trackingUrl?: string;
     customerNote?: string;
     customerNotes: MarketplaceOrderCustomerNote[];
     statusNote?: string;

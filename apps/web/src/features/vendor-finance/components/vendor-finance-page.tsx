@@ -16,7 +16,8 @@ import {
     WalletCards,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 
 import { Badge, Button, Panel, PanelHeader } from '@marketplace/ui';
 import { MarketplacePayoutLedgerEntry } from '@/features/commission/types';
@@ -60,7 +61,9 @@ export function VendorFinancePage({
     loadError?: string;
 }) {
     const [finance, setFinance] = useState(initialFinance);
-    const [activeTab, setActiveTab] = useState<FinanceTab>('overview');
+    const requestedTab = useSearchParams().get('tab');
+    const [activeTab, setActiveTab] = useState<FinanceTab>(() => tabs.some(tab => tab.value === requestedTab) ? requestedTab as FinanceTab : 'overview');
+    useEffect(() => { setActiveTab(tabs.some(tab => tab.value === requestedTab) ? requestedTab as FinanceTab : 'overview'); }, [requestedTab]);
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState('');
     const [error, setError] = useState(loadError ?? '');

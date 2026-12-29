@@ -5,6 +5,8 @@ export interface MarketplaceCartItem {
     slug: string;
     name: string;
     variantName?: string;
+    personalization?: string;
+    personalizationLabel?: string;
     sku?: string;
     vendor: string;
     vendorProfileId?: string;
@@ -15,6 +17,7 @@ export interface MarketplaceCartItem {
     price: number;
     quantity: number;
     stock?: number;
+    maxOrderQuantity?: number;
     cartToken?: string;
     reservationExpiresAt?: string;
     quoteId?: string;

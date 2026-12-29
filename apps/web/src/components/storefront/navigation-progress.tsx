@@ -69,7 +69,13 @@ export function NavigationProgress() {
             if (destination.origin === window.location.origin) start();
         };
 
-        const onHistoryNavigation = () => start();
+        const onHistoryNavigation = () => {
+            // Native section links and hash-only Back/Forward also fire popstate.
+            // They do not change the route, so there is no route commit to finish a loader.
+            const destinationRouteKey = `${window.location.pathname}?${new URLSearchParams(window.location.search).toString()}`;
+            if (destinationRouteKey === previousRouteKey.current) return;
+            start();
+        };
 
         document.addEventListener('click', onClick, true);
         document.addEventListener('submit', onSubmit, true);

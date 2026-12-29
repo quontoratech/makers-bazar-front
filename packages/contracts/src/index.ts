@@ -122,6 +122,8 @@ export interface ProductSummary {
     badge?: string;
     vendorProfileId?: string;
     defaultVariantId?: string;
+    requiresPersonalization?: boolean;
+    hasVariantChoices?: boolean;
     defaultVariantName?: string;
     defaultVariantSku?: string;
     availableStock?: number;

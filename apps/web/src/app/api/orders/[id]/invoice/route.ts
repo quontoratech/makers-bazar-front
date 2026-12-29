@@ -66,6 +66,8 @@ function invoiceLines(order: MarketplaceOrder) {
         },
         { text: `Order status: ${order.status.replace(/_/g, ' ')}`, bold: true },
     );
+    if (order.courierName) lines.push({ text: `Courier: ${order.courierName}` });
+    if (order.trackingUrl) lines.push({ text: `Courier tracking: ${order.trackingUrl}` });
     if (order.trackingCode) lines.push({ text: `Tracking code: ${order.trackingCode}` });
     if (order.customerNote) {
         lines.push({ text: 'BUYER NOTE', bold: true, gap: 22 });

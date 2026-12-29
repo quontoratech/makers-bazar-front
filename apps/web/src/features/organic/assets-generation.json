@@ -1,0 +1,69 @@
+{
+  "generator": "Built-in image_gen tool",
+  "purpose": "Decorative hero artwork for the Organic landing page, based on the user reference.",
+  "output": "public/organic/organic-hero.webp",
+  "format": "WebP, quality 92, 2172 x 724, no enlargement",
+  "prompt": "Use case: photorealistic-natural. Asset type: full-width website organic food hero background. Create one premium photorealistic ultra-wide landscape photograph, approximately 3:1 aspect ratio and high resolution (2400x800 or larger). Warm cream beige rustic plaster wall and light neutral linen-covered kitchen table. A large beautifully handwoven wicker basket occupies the RIGHT HALF, overflowing with fresh natural vegetables: carrots with leafy green tops rising high, kale, lettuce, broccoli, glossy red tomatoes, green and yellow bell peppers, cucumbers. A few cherry tomatoes and green leaves on the table in front. Delicate leafy branches framing the upper edge and far right, softly sunlit. A light beige folded linen cloth in foreground bottom right. Basket framed fully and sharply, not chopped off, soft natural afternoon window light, warm wholesome organic local produce aesthetic, realistic crisp textures, editorial food photography, gentle depth of field. LEFT 46 percent must be a mostly empty softly lit cream plaster wall and table for website copy. Right subjects should remain within 52-88 percent horizontal area so there is room for an HTML hanging round paper tag at top right. NO text, NO letters, NO logos, NO watermark, NO baked-in UI, NO search bar, NO hanging tag. Match warm neutral rustic food hero reference composition, natural vivid greens and orange carrots, restrained earthy palette.",
+  "category_images": {
+    "generator": "Built-in image_gen tool",
+    "format": "WebP quality 92, without enlargement",
+    "prompts": [
+      {
+        "name": "fruits-vegetables",
+        "output": "public/organic/categories/fruits-vegetables.webp",
+        "prompt": "Use case: product-mockup. Asset type: individual organic marketplace category thumbnail. Generate one exceptionally crisp photorealistic editorial product still life, landscape 4:3, high resolution approximately 1024x768. Subject: a small elegant grouping of glossy fresh ripe red tomatoes, one tomato cut in half, a few green basil leaves, a small green cucumber and a red apple. Center the complete arrangement, occupying about 70 percent of the image with generous empty margins. All objects fully visible, never cut off. Seamless warm very pale cream beige background and tabletop (#f3efe7 feeling), soft natural window light from upper left, subtle short realistic contact shadow, warm wholesome premium farmers market aesthetic. Eye-level three quarter view, realistic natural texture, sharp subject detail. This is decorative category artwork. No text, no lettering, no logos, no price tags, no people, no borders, no watermark."
+      },
+      {
+        "name": "grains-pulses",
+        "output": "public/organic/categories/grains-pulses.webp",
+        "prompt": "Use case: product-mockup. Asset type: individual organic marketplace category thumbnail. Generate one exceptionally crisp photorealistic editorial product still life, landscape 4:3, high resolution approximately 1024x768. Subject: a shallow natural wooden bowl filled with wholesome uncooked golden wheat grains and beige chickpeas, with a few lentils around its base. Center the complete arrangement, occupying about 70 percent of the image with generous empty margins. All objects fully visible, never cut off. Seamless warm very pale cream beige background and tabletop (#f3efe7 feeling), soft natural window light from upper left, subtle short realistic contact shadow, warm wholesome premium farmers market aesthetic. Eye-level three quarter view, realistic natural texture, sharp subject detail. This is decorative category artwork. No text, no lettering, no logos, no price tags, no people, no borders, no watermark."
+      },
+      {
+        "name": "dairy-eggs",
+        "output": "public/organic/categories/dairy-eggs.webp",
+        "prompt": "Use case: product-mockup. Asset type: individual organic marketplace category thumbnail. Generate one exceptionally crisp photorealistic editorial product still life, landscape 4:3, high resolution approximately 1024x768. Subject: four fresh brown eggs, one resting at an angle in front, with a tiny folded cream linen cloth. Center the complete arrangement, occupying about 70 percent of the image with generous empty margins. All objects fully visible, never cut off. Seamless warm very pale cream beige background and tabletop (#f3efe7 feeling), soft natural window light from upper left, subtle short realistic contact shadow, warm wholesome premium farmers market aesthetic. Eye-level three quarter view, realistic natural texture, sharp subject detail. This is decorative category artwork. No text, no lettering, no logos, no price tags, no people, no borders, no watermark."
+      },
+      {
+        "name": "honey-natural-sweeteners",
+        "output": "public/organic/categories/honey-natural-sweeteners.webp",
+        "prompt": "Use case: product-mockup. Asset type: individual organic marketplace category thumbnail. Generate one exceptionally crisp photorealistic editorial product still life, landscape 4:3, high resolution approximately 1024x768. Subject: an open clear glass jar filled with rich golden honey and a wooden honey dipper resting across its rim, a subtle natural honey drip. Center the complete arrangement, occupying about 70 percent of the image with generous empty margins. All objects fully visible, never cut off. Seamless warm very pale cream beige background and tabletop (#f3efe7 feeling), soft natural window light from upper left, subtle short realistic contact shadow, warm wholesome premium farmers market aesthetic. Eye-level three quarter view, realistic natural texture, sharp subject detail. This is decorative category artwork. No text, no lettering, no logos, no price tags, no people, no borders, no watermark."
+      },
+      {
+        "name": "oils-spices",
+        "output": "public/organic/categories/oils-spices.webp",
+        "prompt": "Use case: product-mockup. Asset type: individual organic marketplace category thumbnail. Generate one exceptionally crisp photorealistic editorial product still life, landscape 4:3, high resolution approximately 1024x768. Subject: a clear glass cruet of golden olive oil with a narrow spout, a few green olives and olive leaves at its base, a small pinch of cumin seeds beside it. Center the complete arrangement, occupying about 70 percent of the image with generous empty margins. All objects fully visible, never cut off. Seamless warm very pale cream beige background and tabletop (#f3efe7 feeling), soft natural window light from upper left, subtle short realistic contact shadow, warm wholesome premium farmers market aesthetic. Eye-level three quarter view, realistic natural texture, sharp subject detail. This is decorative category artwork. No text, no lettering, no logos, no price tags, no people, no borders, no watermark."
+      },
+      {
+        "name": "pantry-condiments",
+        "output": "public/organic/categories/pantry-condiments.webp",
+        "prompt": "Use case: product-mockup. Asset type: individual organic marketplace category thumbnail. Generate one exceptionally crisp photorealistic editorial product still life, landscape 4:3, high resolution approximately 1024x768. Subject: a clear glass jar of rich red homemade strawberry preserves, with a simple natural fabric lid tied with twine, a ripe strawberry at the base. Center the complete arrangement, occupying about 70 percent of the image with generous empty margins. All objects fully visible, never cut off. Seamless warm very pale cream beige background and tabletop (#f3efe7 feeling), soft natural window light from upper left, subtle short realistic contact shadow, warm wholesome premium farmers market aesthetic. Eye-level three quarter view, realistic natural texture, sharp subject detail. This is decorative category artwork. No text, no lettering, no logos, no price tags, no people, no borders, no watermark."
+      },
+      {
+        "name": "healthy-snacks",
+        "output": "public/organic/categories/healthy-snacks.webp",
+        "prompt": "Use case: product-mockup. Asset type: individual organic marketplace category thumbnail. Generate one exceptionally crisp photorealistic editorial product still life, landscape 4:3, high resolution approximately 1024x768. Subject: a small rounded wooden bowl overflowing with wholesome natural almonds, a few almonds scattered at its base. Center the complete arrangement, occupying about 70 percent of the image with generous empty margins. All objects fully visible, never cut off. Seamless warm very pale cream beige background and tabletop (#f3efe7 feeling), soft natural window light from upper left, subtle short realistic contact shadow, warm wholesome premium farmers market aesthetic. Eye-level three quarter view, realistic natural texture, sharp subject detail. This is decorative category artwork. No text, no lettering, no logos, no price tags, no people, no borders, no watermark."
+      },
+      {
+        "name": "natural-personal-care",
+        "output": "public/organic/categories/natural-personal-care.webp",
+        "prompt": "Use case: product-mockup. Asset type: individual organic marketplace category thumbnail. Generate one exceptionally crisp photorealistic editorial product still life, landscape 4:3, high resolution approximately 1024x768. Subject: two simple pale ivory natural soap bars stacked gently with a sprig of purple lavender, no packaging or writing. Center the complete arrangement, occupying about 70 percent of the image with generous empty margins. All objects fully visible, never cut off. Seamless warm very pale cream beige background and tabletop (#f3efe7 feeling), soft natural window light from upper left, subtle short realistic contact shadow, warm wholesome premium farmers market aesthetic. Eye-level three quarter view, realistic natural texture, sharp subject detail. This is decorative category artwork. No text, no lettering, no logos, no price tags, no people, no borders, no watermark."
+      }
+    ]
+  },
+  "vendor_product_images": {
+    "generator": "Built-in image_gen tool",
+    "format": "WebP quality 92, no enlargement",
+    "prompts": [
+      {
+        "name": "green-acres-banner",
+        "prompt": "Use case: photorealistic-natural. Asset type: organic farm shop banner. One premium wide landscape photograph 3:1 composition approximately 1800x600 or higher. A beautiful close view of a rustic wooden crate overflowing with freshly harvested lush green lettuces, kale, tender leafy salad greens and a few herbs on a warm rustic farm table. Green produce fills frame from left to right, softly sunlit homegrown farm setting in background, warm creamy beige and rich natural green palette, crisp natural textures, appetizing wholesome editorial food photography. Entire scene suitable for a very wide horizontal crop. Decorative demo vendor artwork. No people, no text, no logos, no signage, no watermark.",
+        "output": "public/organic/products/green-acres-banner.webp"
+      },
+      {
+        "name": "organic-tomatoes",
+        "prompt": "Use case: product-mockup. Asset type: organic tomato product card photograph. One exceptionally crisp photorealistic landscape 4:3 still life approximately 1440x1080. A group of five fresh ripe deep red tomatoes, with green vine stems attached, one small tomato cut in half in the foreground, resting on a pale rustic cream tabletop with a few green leaves. Tomatoes are the only food in the image. Warm natural light, vivid realistic tomato skin detail, gentle background blur, softly sunlit earthy green backdrop, premium farmers market editorial photography. Center the complete arrangement with generous margins for a wide horizontal card crop. Decorative demo product artwork. No text, no logos, no labels, no packaging, no watermark.",
+        "output": "public/organic/products/organic-tomatoes.webp"
+      }
+    ]
+  }
+}

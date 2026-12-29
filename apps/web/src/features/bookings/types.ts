@@ -31,6 +31,8 @@ export interface MarketplaceBooking {
     customerEmail?: string;
     customerNote?: string;
     internalNote?: string;
+    ticketReference?: string;
+    attendeeDetails?: Array<{ fullName: string; email?: string }>;
     secureAccessReference?: string;
     details?: {
         customerRecordId?: string;

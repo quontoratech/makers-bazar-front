@@ -17,7 +17,7 @@ const createBookingMutation = `
     }
 `;
 
-const bookingFields = `id details createdAt updatedAt customerId vendorProfileId orderId productVariantId availabilitySessionId eventTicketTypeId bookingType title startsAt endsAt quantity capacity status billingModel paidAt renewalReminderSentAt paymentStatus agreedPrice subscriptionClassName graceEndsAt renewalToken cancellationRequestedAt cancelledAt customerName customerEmail customerNote internalNote secureAccessReference`;
+const bookingFields = `id details createdAt updatedAt customerId vendorProfileId orderId productVariantId availabilitySessionId eventTicketTypeId bookingType title startsAt endsAt quantity capacity status billingModel paidAt renewalReminderSentAt paymentStatus agreedPrice subscriptionClassName graceEndsAt renewalToken cancellationRequestedAt cancelledAt customerName customerEmail attendeeDetails ticketReference customerNote internalNote secureAccessReference`;
 const vendorStatusMutation = `mutation UpdateBookingStatus($input: UpdateMarketplaceBookingStatusInput!) { updateMarketplaceBookingStatus(input: $input) { ${bookingFields} } }`;
 const customerCancelMutation = `mutation CancelSubscription($id: ID!, $reason: String) { requestMarketplaceSubscriptionCancellation(id: $id, reason: $reason) { ${bookingFields} } }`;
 
@@ -32,6 +32,8 @@ interface BookingRequest {
     startsAt?: string;
     endsAt?: string;
     quantity?: number;
+    attendeeDetails?: Array<{ fullName?: string; email?: string }>;
+    customerNote?: string;
 }
 
 export async function GET() {
@@ -114,6 +116,8 @@ export async function POST(request: Request) {
                 startsAt: startsAt.toISOString(),
                 endsAt: endsAt.toISOString(),
                 quantity,
+                attendeeDetails: input.attendeeDetails,
+                customerNote: input.customerNote,
             },
         }, session.channelToken);
         return NextResponse.json(data.createMarketplaceBooking, { status: 201 });

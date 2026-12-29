@@ -7,6 +7,7 @@ import {
     SESSION_COOKIE,
     SESSION_MAX_AGE_SECONDS,
 } from '@/lib/auth/session';
+import { loginRedirect } from '@/lib/auth/login-redirect';
 import { attemptVendureLogin } from '@/lib/auth/vendure-auth';
 
 export async function POST(request: NextRequest) {
@@ -46,19 +47,9 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ message: 'Invalid email or password' }, { status: 401 });
     }
 
-    const safeReturnTo =
-        typeof input.returnTo === 'string' &&
-        input.returnTo.startsWith('/') &&
-        !input.returnTo.startsWith('//')
-            ? input.returnTo
-            : undefined;
     const response = NextResponse.json({
         role: result.session.role,
-        redirectPath: result.session.mustChangePassword
-            ? '/change-password'
-            : result.session.role === 'customer' && safeReturnTo
-              ? safeReturnTo
-              : result.session.dashboardPath,
+        redirectPath: loginRedirect(result.session, input.returnTo),
     });
     const cookieOptions = {
         httpOnly: true,

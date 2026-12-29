@@ -5,17 +5,20 @@ import { notFound } from 'next/navigation';
 
 import { ProductSummary } from '@marketplace/contracts';
 import { StorefrontShell } from '@/components/storefront/storefront-shell';
+import { locationPromptScopeForProductType } from '@/features/location/location-prompt-policy';
 import { ProductMediaGallery } from '@/features/catalog/components/product-media-gallery';
 import { MarketplaceListingDetails } from '@/features/catalog/components/marketplace-listing-details';
 import { ProductPurchasePanel } from '@/features/catalog/components/product-purchase-panel';
 import { ProductVariantImageProvider } from '@/features/catalog/components/product-variant-image-context';
 import { ProductRecommendationRow } from '@/features/catalog/components/product-recommendation-row';
+import { RecentlyViewedProducts } from '@/features/catalog/components/recently-viewed-products';
 import { ProductViewTracker } from '@/features/catalog/components/product-view-tracker';
 import {
     catalogProductSummary,
     getMarketplaceProduct,
     getMarketplaceProductPurchaseReward,
     getMarketplaceProducts,
+    getMarketplaceVendor,
 } from '@/features/catalog/services/marketplace-products.service';
 import { getMarketplaceReviews } from '@/features/reviews/services/marketplace-reviews.server';
 import { resolveCatalogAssetUrl } from '@/lib/catalog-asset-url';
@@ -67,7 +70,9 @@ function uniqueProducts(products: ProductSummary[]) {
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
-    const { slug } = await params;
+    const { slug: encodedSlug } = await params;
+    let slug: string;
+    try { slug = decodeURIComponent(encodedSlug); } catch { notFound(); }
     const liveProduct = await getMarketplaceProduct(slug);
     if (!liveProduct) notFound();
     const product = catalogProductSummary(liveProduct);
@@ -95,10 +100,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         }),
     ].filter((detail): detail is [string, string | number] => detail[1] !== undefined && detail[1] !== '');
 
-    const [allLiveProductsRaw, productReviews, purchaseReward] = await Promise.all([
+    const [allLiveProductsRaw, productReviews, purchaseReward, vendorProfile] = await Promise.all([
         getMarketplaceProducts(),
         liveProduct ? getMarketplaceReviews({ productId: liveProduct.id }, 8) : Promise.resolve({ items: [], totalItems: 0 }),
         liveProduct ? getMarketplaceProductPurchaseReward(liveProduct.id) : Promise.resolve({ enabled: false, pointsPerUnit: 0 }),
+        getMarketplaceVendor(product.vendorSlug),
     ]);
     const allLiveProducts = allLiveProductsRaw.map(catalogProductSummary);
     const candidates = uniqueProducts(allLiveProducts).filter(item => item.slug !== product.slug);
@@ -116,7 +122,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     const ratingBreakdown = liveProduct?.ratingBreakdown ?? {};
     const completeTheLook = (similarProducts.length ? similarProducts : popularProducts).slice(0, 4);
     return (
-        <StorefrontShell>
+        <StorefrontShell locationPromptScope={locationPromptScopeForProductType(liveProduct.productType)}>
             {liveProduct ? <ProductViewTracker productId={liveProduct.id} /> : null}
             <div className="mx-auto max-w-[1340px] px-6 md:px-12">
                 <div className="min-w-0">
@@ -134,6 +140,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                             <ProductVariantImageProvider>
                                 <ProductMediaGallery
                                     images={images}
+                                    videoUrl={liveProduct.metadata.stylingVideoUrl}
                                     productName={product.name}
                                     unoptimized={images.some(image => /^https?:\/\//i.test(image))}
                                 />
@@ -144,6 +151,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                                     name={product.name}
                                     vendor={product.vendor}
                                     vendorSlug={product.vendorSlug}
+                                    vendorVerified={vendorProfile?.verified === true}
                                     vendorProfileId={liveProduct?.vendorProfileId}
                                     brand={liveProduct?.metadata.brand}
                                     category={product.category}
@@ -156,7 +164,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                                     basePrice={product.price}
                                     baseCompareAtPrice={product.compareAtPrice}
                                     totalStock={liveProduct?.totalStock}
+                                    sizeGuide={liveProduct.metadata.sizeGuide}
+                                    personalization={liveProduct.metadata.personalization}
                                     variants={liveProduct?.variants ?? []}
+                                    deliveryMinDays={liveProduct.deliveryMinDays}
+                                    deliveryMaxDays={liveProduct.deliveryMaxDays}
+                                    deliveryEstimateAsOf={new Date().toISOString()}
                                     deliveryInformation={liveProduct?.metadata.deliveryInformation}
                                     returnPolicy={liveProduct?.metadata.returnPolicy}
                                     vendorAvailability={liveProduct?.vendorAvailability}
@@ -175,7 +188,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                         <section className="py-12 md:py-16">
                             <div className="flex flex-col gap-6 rounded-2xl border border-border bg-card p-6 sm:flex-row sm:items-center">
                                 <div className="relative size-20 shrink-0 overflow-hidden rounded-xl"><Image src="/makers-assets/maker-2.jpg" alt="" fill className="object-cover" sizes="80px" /></div>
-                                <div className="min-w-0 flex-1"><h2 className="text-2xl text-primary">{product.vendor}</h2><p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-clay">Verified marketplace maker</p><p className="mt-2 text-sm text-muted-foreground">Handmade pieces, genuine stories and direct support from the people behind the work.</p></div>
+                                <div className="min-w-0 flex-1"><h2 className="text-2xl text-primary">{product.vendor}</h2><p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-clay">{vendorProfile?.verified ? 'Verified marketplace maker' : 'Marketplace shop'}</p><p className="mt-2 text-sm text-muted-foreground">Explore the maker’s shop, published customer feedback and listing details. <Link href="/trust#vendor-verification" className="font-semibold text-primary underline">How verification works</Link></p></div>
                                 <div className="flex gap-2"><Link href={`/vendors/${product.vendorSlug}`} className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-ivory">Visit store</Link></div>
                             </div>
                         </section>
@@ -187,10 +200,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                                 <details className="group border-b border-border py-5"><summary className="flex cursor-pointer list-none items-center justify-between font-display text-xl font-semibold text-primary">Product specifications <span className="text-clay group-open:rotate-45">+</span></summary><dl className="mt-4 grid gap-x-10 gap-y-3 sm:grid-cols-2">{details.map(([label, value], index) => <div key={`${label}-${index}`} className="grid grid-cols-[130px_1fr] gap-3 text-sm"><dt className="font-semibold text-primary">{label}</dt><dd className="text-muted-foreground">{value}</dd></div>)}</dl></details>
                                 <details className="group border-b border-border py-5"><summary className="flex cursor-pointer list-none items-center justify-between font-display text-xl font-semibold text-primary">Shipping & fulfilment <span className="text-clay group-open:rotate-45">+</span></summary><p className="max-w-4xl pt-4 text-sm leading-7 text-muted-foreground">{liveProduct.metadata.deliveryInformation || 'Delivery timing and cost are calculated from the maker’s configured fulfilment rules at checkout.'}</p></details>
                                 <details className="group border-b border-border py-5"><summary className="flex cursor-pointer list-none items-center justify-between font-display text-xl font-semibold text-primary">Returns & cancellations <span className="text-clay group-open:rotate-45">+</span></summary><p className="max-w-4xl pt-4 text-sm leading-7 text-muted-foreground">{liveProduct.metadata.returnPolicy || defaultDisclaimer}</p></details>
-                                <details className="group py-5"><summary className="flex cursor-pointer list-none items-center justify-between font-display text-xl font-semibold text-primary">Shopping security <span className="text-clay group-open:rotate-45">+</span></summary><div className="grid gap-3 pt-4 text-sm text-muted-foreground sm:grid-cols-2"><span className="flex items-center gap-2"><Check className="size-4 text-primary" />Safe payment</span><span className="flex items-center gap-2"><Check className="size-4 text-primary" />Secure fulfilment</span><span className="flex items-center gap-2"><Check className="size-4 text-primary" />Customer support</span><span className="flex items-center gap-2"><ShieldCheck className="size-4 text-primary" />Purchase protection</span></div></details>
+                                <details className="group py-5"><summary className="flex cursor-pointer list-none items-center justify-between font-display text-xl font-semibold text-primary">Shopping security <span className="text-clay group-open:rotate-45">+</span></summary><div className="space-y-3 pt-4 text-sm leading-7 text-muted-foreground"><p>The maker supplies product descriptions, photos, specifications and authenticity claims. Required listing fields are validated through the listing system.</p><Link href="/trust#listing-information" className="inline-flex min-h-10 items-center font-semibold text-primary underline">Read about verification, quality feedback and listing reviews</Link><p>Review the delivery quote and payment information before placing your order. For an order concern, use <Link href="/help" className="font-semibold text-primary underline">customer support</Link>.</p></div></details>
                             </div>
                             {liveProduct ? <MarketplaceListingDetails product={liveProduct} /> : null}
-                            {liveProduct.metadata.stylingVideoUrl ? <div className="mt-10"><div className="mb-4 flex items-center gap-2"><Play className="size-5 text-primary" /><h2 className="text-2xl text-primary">Product video</h2></div><video controls preload="metadata" className="aspect-video w-full max-w-4xl rounded-2xl bg-forest-deep" src={liveProduct.metadata.stylingVideoUrl} /></div> : null}
                         </section>
 
                         <section id="reviews" className="relative left-1/2 w-screen -translate-x-1/2 scroll-mt-32 bg-sand/45 py-14 md:py-20">
@@ -243,12 +255,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
                         <div className="pb-14">
 
-                            <ProductRecommendationRow title={`More From ${product.vendor}`} description="More listings from this verified marketplace shop." products={moreFromVendor} />
+                            <ProductRecommendationRow title={`More From ${product.vendor}`} description="More published listings from this marketplace shop." products={moreFromVendor} />
                             <ProductRecommendationRow title="You Might Also Love" description="More thoughtful finds from approved makers." products={popularProducts} />
                         </div>
                     </div>
                 </div>
             </div>
+            <RecentlyViewedProducts products={allLiveProducts} excludeProductId={liveProduct.id} />
         </StorefrontShell>
     );
 }

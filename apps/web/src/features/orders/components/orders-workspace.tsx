@@ -2,6 +2,7 @@
 
 import { CalendarClock, CheckCircle2, ClipboardList, Clock, Download, FileText, Filter, Landmark, LoaderCircle, MessageSquareText, PackageSearch, Printer, RefreshCw, RotateCcw, Search, ShieldAlert, ShoppingCart, Truck, X } from 'lucide-react';
 import Link from 'next/link';
+import { OrderCourierDetails } from './order-courier-details';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -196,7 +197,7 @@ function TrackingDialog({ order, onClose }: { order: MarketplaceOrder; onClose: 
                             );
                         })}
                     </ol>
-                    {usesShipping && order.trackingCode ? <div className="mt-7 border-t border-[#e4eae7] pt-4"><p className="text-xs font-bold uppercase text-[#718079]">Courier tracking code</p><p className="mt-1 font-black text-[#255038]">{order.trackingCode}</p></div> : null}
+                    {usesShipping ? <OrderCourierDetails orderCode={order.customerOrderCode} /> : null}
                     <div className="mt-5 border-t border-[#e4eae7] pt-4 text-sm"><p className="font-bold">{order.lines.map(line => line.productName).join(', ')}</p><p className="mt-1 text-[#687770]">{order.totalQuantity} item{order.totalQuantity === 1 ? '' : 's'} | {formatMoney(order.total / 100)}</p></div>
                 </div>
             </section>
@@ -208,6 +209,11 @@ interface VendorOrderUpdatePanelProps {
     order: MarketplaceOrder;
     targetStatus: string;
     trackingCode: string;
+    courierName: string;
+    trackingUrl: string;
+    onCourierChange: (value: string) => void;
+    onTrackingUrlChange: (value: string) => void;
+    onSaveTracking: () => void;
     statusNote: string;
     lineQuantities: Record<string, string>;
     updating: boolean;
@@ -222,6 +228,11 @@ function VendorOrderUpdatePanel({
     order,
     targetStatus,
     trackingCode,
+    courierName,
+    trackingUrl,
+    onCourierChange,
+    onTrackingUrlChange,
+    onSaveTracking,
     statusNote,
     lineQuantities,
     updating,
@@ -233,7 +244,7 @@ function VendorOrderUpdatePanel({
 }: VendorOrderUpdatePanelProps) {
     const selectedStatus = targetStatus || order.availableStatuses[0] || '';
     const usesShipping = orderUsesShipping(order.fulfillmentType);
-    const showTracking = usesShipping && ['DISPATCHED', 'OUT_FOR_DELIVERY'].includes(selectedStatus);
+    const showTracking = usesShipping && !['CANCELLED', 'REJECTED', 'REFUNDED'].includes(order.status);
     const showNote = vendorNoteStatuses.has(selectedStatus)
         || (!usesShipping && ['PROCESSING', 'PACKED', 'FULFILLED'].includes(selectedStatus));
     const noteRequired = vendorReasonStatuses.has(selectedStatus)
@@ -265,12 +276,19 @@ function VendorOrderUpdatePanel({
                     </div>
                 </div>
             ) : null}
+            {showTracking ? <fieldset className="space-y-2 rounded-lg border border-[#d8e1dd] bg-[#fbfcfb] p-3">
+                <legend className="px-1 text-xs font-bold text-[#255038]">Courier details</legend>
+                <label className="block text-[11px] font-semibold text-[#52635c]">Courier name<input maxLength={100} value={courierName} onChange={event => onCourierChange(event.target.value)} placeholder="e.g. your delivery courier" className="mt-1 h-9 w-full rounded-md border border-[#cdd8d3] bg-white px-2 text-xs" /></label>
+                <label className="block text-[11px] font-semibold text-[#52635c]">Tracking ID<input maxLength={160} value={trackingCode} onChange={event => onTrackingChange(event.target.value)} placeholder="Consignment / tracking number" className="mt-1 h-9 w-full rounded-md border border-[#cdd8d3] bg-white px-2 text-xs" /></label>
+                <label className="block text-[11px] font-semibold text-[#52635c]">Courier tracking link (optional)<input type="url" maxLength={2000} value={trackingUrl} onChange={event => onTrackingUrlChange(event.target.value)} placeholder="https://…" className="mt-1 h-9 w-full rounded-md border border-[#cdd8d3] bg-white px-2 text-xs" /></label>
+                <Button type="button" size="sm" variant="secondary" className="w-full" onClick={onSaveTracking} disabled={updating}>Save courier details</Button>
+            </fieldset> : null}
             {order.availableStatuses.length ? (
                 <div className="space-y-2">
                     <select value={selectedStatus} onChange={event => onTargetChange(event.target.value)} className="h-9 w-full rounded-md border border-[#cdd8d3] bg-white px-2 text-xs font-semibold">
                         {order.availableStatuses.map(value => <option key={value} value={value}>{orderStatusLabel(value, order.fulfillmentType)}</option>)}
                     </select>
-                    {showTracking ? <input value={trackingCode} onChange={event => onTrackingChange(event.target.value)} placeholder="Tracking code" className="h-9 w-full rounded-md border border-[#cdd8d3] px-2 text-xs" /> : null}
+
                     {showNote ? (
                         <textarea
                             value={statusNote}
@@ -401,6 +419,8 @@ export function OrdersWorkspace({ role, initialOrders, placedCode, initialOrderC
     const [status, setStatus] = useState(initialStatus ?? '');
     const [targets, setTargets] = useState<Record<string, string>>({});
     const [tracking, setTracking] = useState<Record<string, string>>({});
+    const [couriers, setCouriers] = useState<Record<string, string>>({});
+    const [trackingUrls, setTrackingUrls] = useState<Record<string, string>>({});
     const [notes, setNotes] = useState<Record<string, string>>({});
     const [lineAdjustments, setLineAdjustments] = useState<Record<string, Record<string, string>>>({});
     const [updatingId, setUpdatingId] = useState('');
@@ -511,23 +531,26 @@ export function OrdersWorkspace({ role, initialOrders, placedCode, initialOrderC
         void loadCustomerRefunds();
     }, [role]);
 
-    async function updateStatus(order: MarketplaceOrder) {
-        const nextStatus = targets[order.id] ?? order.availableStatuses[0];
+    async function updateStatus(order: MarketplaceOrder, trackingOnly = false) {
+        const nextStatus = trackingOnly ? order.status : targets[order.id] ?? order.availableStatuses[0];
         if (!nextStatus) return;
+        const trackingCode = (tracking[order.id] ?? order.trackingCode ?? '').trim();
+        const courierName = (couriers[order.id] ?? order.courierName ?? '').trim();
+        if ((trackingOnly || (orderUsesShipping(order.fulfillmentType) && ['DISPATCHED', 'OUT_FOR_DELIVERY'].includes(nextStatus))) && (!trackingCode || !courierName)) { setMessage('Add the courier name and tracking ID before saving delivery details.'); return; }
         const statusNote = (notes[order.id] ?? '').trim();
         const completionNoteRequired = !orderUsesShipping(order.fulfillmentType) && nextStatus === 'FULFILLED';
-        if ((vendorReasonStatuses.has(nextStatus) || vendorLineExceptionStatuses.has(nextStatus) || completionNoteRequired) && !statusNote) {
+        if (!trackingOnly && (vendorReasonStatuses.has(nextStatus) || vendorLineExceptionStatuses.has(nextStatus) || completionNoteRequired) && !statusNote) {
             setMessage('Add the customer-visible note or reason before updating this order.');
             return;
         }
         const selectedLineAdjustments = vendorLineExceptionStatuses.has(nextStatus)
-            ? order.lines.map(line => ({
+            && !trackingOnly ? order.lines.map(line => ({
                 variantId: line.variantId,
                 quantity: Number(lineAdjustments[order.id]?.[line.variantId] ?? 0),
                 reason: statusNote,
             })).filter(adjustment => Number.isInteger(adjustment.quantity) && adjustment.quantity > 0)
             : [];
-        if (vendorLineExceptionStatuses.has(nextStatus) && !selectedLineAdjustments.length) {
+        if (!trackingOnly && vendorLineExceptionStatuses.has(nextStatus) && !selectedLineAdjustments.length) {
             setMessage('Add at least one unavailable item quantity before updating this order.');
             return;
         }
@@ -539,7 +562,10 @@ export function OrdersWorkspace({ role, initialOrders, placedCode, initialOrderC
                 headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({
                     status: nextStatus,
-                    trackingCode: tracking[order.id],
+                    trackingCode,
+                    courierName,
+                    trackingUrl: trackingUrls[order.id] ?? order.trackingUrl ?? '',
+                    trackingOnly,
                     statusNote,
                     lineAdjustments: selectedLineAdjustments,
                 }),
@@ -547,18 +573,18 @@ export function OrdersWorkspace({ role, initialOrders, placedCode, initialOrderC
             const result = await response.json() as MarketplaceOrder & { message?: string };
             if (!response.ok) throw new Error(result.message ?? 'Unable to update order status');
             setOrders(current => current.map(item => item.id === result.id ? result : item));
-            setTargets(current => ({ ...current, [result.id]: result.availableStatuses[0] ?? '' }));
-            setNotes(current => {
+            if (!trackingOnly) setTargets(current => ({ ...current, [result.id]: result.availableStatuses[0] ?? '' }));
+            if (!trackingOnly) setNotes(current => {
                 const next = { ...current };
                 delete next[result.id];
                 return next;
             });
-            setLineAdjustments(current => {
+            if (!trackingOnly) setLineAdjustments(current => {
                 const next = { ...current };
                 delete next[result.id];
                 return next;
             });
-            setMessage(`Order ${result.customerOrderCode} is now ${orderStatusLabel(result.status, result.fulfillmentType)}.`);
+            setMessage(trackingOnly ? `Courier details saved for order ${result.customerOrderCode}.` : `Order ${result.customerOrderCode} is now ${orderStatusLabel(result.status, result.fulfillmentType)}.`);
             if (role === 'vendor') {
                 window.dispatchEvent(new Event('marketplace:inventory-changed'));
             }
@@ -648,7 +674,7 @@ export function OrdersWorkspace({ role, initialOrders, placedCode, initialOrderC
                         <tbody>
                             {filteredOrders.map(order => (
                                 <tr key={order.id} id={`order-${order.id}`} className="border-b border-[#edf1ef] align-top last:border-0 hover:bg-[#fafcfb]">
-                                    <td className="px-4 py-4"><p className="text-sm font-black">{order.customerOrderCode}</p>{order.sellerOrderCode && order.sellerOrderCode !== order.customerOrderCode ? <p className="mt-1 text-xs text-[#7b8983]">Seller: {order.sellerOrderCode}</p> : null}<p className="mt-1 text-xs text-[#7b8983]">ID {order.id}</p>{order.chatAvailable ? <Link href={`/dashboard/${role}/messages?order=${encodeURIComponent(order.sellerOrderCode ?? order.customerOrderCode)}`} className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[#255038] hover:text-[#8c3a18]"><MessageSquareText className="size-3.5" />Message</Link> : null}{order.trackingCode ? <p className="mt-2 text-xs font-semibold text-[#255038]">Tracking: {order.trackingCode}</p> : null}</td>
+                                    <td className="px-4 py-4"><p className="text-sm font-black">{order.customerOrderCode}</p>{order.sellerOrderCode && order.sellerOrderCode !== order.customerOrderCode ? <p className="mt-1 text-xs text-[#7b8983]">Seller: {order.sellerOrderCode}</p> : null}<p className="mt-1 text-xs text-[#7b8983]">ID {order.id}</p>{order.chatAvailable ? <Link href={`/dashboard/${role}/messages?order=${encodeURIComponent(order.sellerOrderCode ?? order.customerOrderCode)}`} className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[#255038] hover:text-[#8c3a18]"><MessageSquareText className="size-3.5" />Message</Link> : null}{order.trackingCode ? <p className="mt-2 text-xs font-semibold text-[#255038]">{order.courierName ? `${order.courierName} · ` : ''}Tracking: {order.trackingCode}</p> : null}</td>
                                     {isAdmin ? <td className="px-4 py-4"><p className="text-sm font-bold">{order.vendorName}</p><p className="mt-1 text-xs text-[#7b8983]">Vendor ID {order.vendorId}</p></td> : null}
                                     {isVendor || isAdmin ? <td className="px-4 py-4"><p className="text-sm font-bold">{order.customerName}</p><p className="mt-1 text-xs text-[#7b8983]">{order.customerEmail}</p><p className="mt-1 text-xs text-[#7b8983]">Customer ID {order.customerId}</p></td> : null}
                                     <td className="px-4 py-4"><ProductDetails order={order} showDownloads={role === 'customer' && ['DELIVERED', 'FULFILLED'].includes(order.status)} /></td>
@@ -685,7 +711,12 @@ export function OrdersWorkspace({ role, initialOrders, placedCode, initialOrderC
                                             <VendorOrderUpdatePanel
                                                 order={order}
                                                 targetStatus={targets[order.id] ?? order.availableStatuses[0] ?? ''}
-                                                trackingCode={tracking[order.id] ?? ''}
+                                                trackingCode={tracking[order.id] ?? order.trackingCode ?? ''}
+                                                courierName={couriers[order.id] ?? order.courierName ?? ''}
+                                                trackingUrl={trackingUrls[order.id] ?? order.trackingUrl ?? ''}
+                                                onCourierChange={value => setCouriers(current => ({ ...current, [order.id]: value }))}
+                                                onTrackingUrlChange={value => setTrackingUrls(current => ({ ...current, [order.id]: value }))}
+                                                onSaveTracking={() => void updateStatus(order, true)}
                                                 statusNote={notes[order.id] ?? ''}
                                                 lineQuantities={lineAdjustments[order.id] ?? {}}
                                                 updating={updatingId === order.id}

@@ -53,8 +53,8 @@ const myRewardWalletQuery = `
 `;
 
 const publicReviewsQuery = `
-    query MarketplaceReviews($filter: MarketplaceReviewFilterInput, $take: Int) {
-        marketplaceReviews(options: { take: $take }, filter: $filter) {
+    query MarketplaceReviews($filter: MarketplaceReviewFilterInput, $take: Int, $skip: Int) {
+        marketplaceReviews(options: { take: $take, skip: $skip }, filter: $filter) {
             items { ${marketplaceReviewFields} }
             totalItems
         }
@@ -112,11 +112,11 @@ export async function getMyMarketplaceRewardWallet(authToken: string, channelTok
     return data.myMarketplaceRewardWallet;
 }
 
-export async function getMarketplaceReviews(filter: { targetType?: string; productId?: string; vendorProfileId?: string }, take = 8) {
+export async function getMarketplaceReviews(filter: { targetType?: string; productId?: string; vendorProfileId?: string }, take = 8, skip = 0) {
     try {
         const data = await publicShopRequest<{ marketplaceReviews: MarketplaceReviewList }>(
             publicReviewsQuery,
-            { filter, take },
+            { filter, take, skip },
         );
         return data.marketplaceReviews;
     } catch {

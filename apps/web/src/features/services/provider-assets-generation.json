@@ -1,0 +1,33 @@
+{
+  "method": "OpenAI built-in imagegen",
+  "assets": [
+    {
+      "key": "culinary",
+      "scene": "an elegant catering buffet with white porcelain tiered platters of small colourful canapes, salads and miniature pastries, cream flowers and greenery in the background, golden natural window light, sophisticated homegrown caterer atmosphere",
+      "prompt": "Use case: photorealistic-natural. Asset type: service provider portfolio banner for The Makers Bazar Services landing page. Primary request: an elegant catering buffet with white porcelain tiered platters of small colourful canapes, salads and miniature pastries, cream flowers and greenery in the background, golden natural window light, sophisticated homegrown caterer atmosphere. Wide landscape photograph approximately 3:2, crisp professional editorial photography, natural textures, warm ivory/blush palette harmonizing with plum interface. Composition fills the entire rectangular frame edge to edge; important subject centered and visible when cropped to a wide 16:9 card. No people required, no readable words, no logos, no text, no UI, no watermarks, no borders, no rounded frame.",
+      "source": "/Users/macbook/.codex/generated_images/01a1026f-8180-7583-84b8-d1c21dda824c/exec-e6939355-9c18-4bca-92b0-76969a3c1d79.png",
+      "output": "public/services/providers/culinary.webp"
+    },
+    {
+      "key": "scene",
+      "scene": "an intimate outdoor event lounge at dusk, pale blush draped fabric canopy, dense warm string lights overhead, ivory sofa and blush cushions, small floral tables and lush greenery, elegant event decor and styling",
+      "prompt": "Use case: photorealistic-natural. Asset type: service provider portfolio banner for The Makers Bazar Services landing page. Primary request: an intimate outdoor event lounge at dusk, pale blush draped fabric canopy, dense warm string lights overhead, ivory sofa and blush cushions, small floral tables and lush greenery, elegant event decor and styling. Wide landscape photograph approximately 3:2, crisp professional editorial photography, natural textures, warm ivory/blush palette harmonizing with plum interface. Composition fills the entire rectangular frame edge to edge; important subject centered and visible when cropped to a wide 16:9 card. No people required, no readable words, no logos, no text, no UI, no watermarks, no borders, no rounded frame.",
+      "source": "/Users/macbook/.codex/generated_images/01a1026f-8180-7583-84b8-d1c21dda824c/exec-ad2c4d7e-9716-4499-9b8b-9926287e57b3.png",
+      "output": "public/services/providers/scene.webp"
+    },
+    {
+      "key": "frame",
+      "scene": "a professional black DSLR camera on a tripod at a calm lake during a peach pink sunset, camera in sharp focus in foreground, reeds and softly blurred distant city behind, tasteful photography studio portfolio cover",
+      "prompt": "Use case: photorealistic-natural. Asset type: service provider portfolio banner for The Makers Bazar Services landing page. Primary request: a professional black DSLR camera on a tripod at a calm lake during a peach pink sunset, camera in sharp focus in foreground, reeds and softly blurred distant city behind, tasteful photography studio portfolio cover. Wide landscape photograph approximately 3:2, crisp professional editorial photography, natural textures, warm ivory/blush palette harmonizing with plum interface. Composition fills the entire rectangular frame edge to edge; important subject centered and visible when cropped to a wide 16:9 card. No people required, no readable words, no logos, no text, no UI, no watermarks, no borders, no rounded frame.",
+      "source": "/Users/macbook/.codex/generated_images/01a1026f-8180-7583-84b8-d1c21dda824c/exec-00af9f4a-805e-469c-ba24-53f292bcc6da.png",
+      "output": "public/services/providers/frame.webp"
+    },
+    {
+      "key": "canvas",
+      "scene": "a modern open silver laptop on a warm cream work desk, leafy houseplants, ceramic cup, soft beige wall and natural window light; screen shows an abstract neutral creative design workspace with no readable text, stylish independent branding studio",
+      "prompt": "Use case: photorealistic-natural. Asset type: service provider portfolio banner for The Makers Bazar Services landing page. Primary request: a modern open silver laptop on a warm cream work desk, leafy houseplants, ceramic cup, soft beige wall and natural window light; screen shows an abstract neutral creative design workspace with no readable text, stylish independent branding studio. Wide landscape photograph approximately 3:2, crisp professional editorial photography, natural textures, warm ivory/blush palette harmonizing with plum interface. Composition fills the entire rectangular frame edge to edge; important subject centered and visible when cropped to a wide 16:9 card. No people required, no readable words, no logos, no text, no UI, no watermarks, no borders, no rounded frame.",
+      "source": "/Users/macbook/.codex/generated_images/01a1026f-8180-7583-84b8-d1c21dda824c/exec-cb577cda-0e26-4ce9-9a92-012182a41232.png",
+      "output": "public/services/providers/canvas.webp"
+    }
+  ]
+}

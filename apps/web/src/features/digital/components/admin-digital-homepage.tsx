@@ -1,0 +1,56 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { ArrowDown, ArrowUp, Check, ExternalLink, LoaderCircle, RefreshCw, Trash2 } from 'lucide-react';
+import { Button, Panel, PanelHeader } from '@marketplace/ui';
+import { DigitalHomepageSettings, DigitalHomepageProductOption } from '../types';
+
+const field = 'w-full rounded-md border border-[#cdd8d3] bg-white px-3 py-2.5 text-sm text-[#26392f] outline-none focus:border-[#255038]';
+const money = (amount: number) => `PKR ${new Intl.NumberFormat('en-PK', { maximumFractionDigits: 0 }).format(amount)}`;
+
+function ProductSelection({ title, description, ids, products, max, disabled, onChange }: { title: string; description: string; ids: string[]; products: DigitalHomepageProductOption[]; max: number; disabled: boolean; onChange: (ids: string[]) => void }) {
+    const [term, setTerm] = useState('');
+    const matches = products.filter(product => `${product.name} ${product.vendorName}`.toLowerCase().includes(term.trim().toLowerCase()));
+    const byId = new Map(products.map(product => [product.id, product]));
+    function move(index: number, direction: number) {
+        const next = [...ids]; const target = index + direction;
+        if (target < 0 || target >= next.length) return;
+        [next[index], next[target]] = [next[target]!, next[index]!]; onChange(next);
+    }
+    return <Panel className="overflow-hidden"><PanelHeader title={`${title} (${ids.length}/${max})`} description={description} />
+        <div className="grid divide-y divide-[#e4eae7] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+            <div className="p-4"><input aria-label={`Search ${title}`} placeholder="Search product or creator" className={field} value={term} onChange={event => setTerm(event.target.value)} /><div className="mt-3 max-h-72 overflow-y-auto">{matches.map(product => <label key={product.id} className="flex items-start gap-3 rounded-md p-3 hover:bg-[#f1f7f3]"><input type="checkbox" checked={ids.includes(product.id)} disabled={disabled || (!ids.includes(product.id) && ids.length >= max)} onChange={() => onChange(ids.includes(product.id) ? ids.filter(id => id !== product.id) : [...ids, product.id])} className="mt-1 size-4 accent-[#255038]" /><span><span className="block text-sm font-semibold">{product.name}</span><span className="mt-1 block text-xs text-[#718079]">{product.vendorName} · {money(product.minPrice)}</span></span></label>)}{!matches.length ? <p className="py-6 text-sm text-[#718079]">No published digital products match.</p> : null}</div></div>
+            <div className="divide-y divide-[#e4eae7]">{ids.map((id, index) => { const product = byId.get(id); return <div key={id} className="flex flex-wrap items-center gap-3 p-4">{product?.featuredAsset ? <img src={product.featuredAsset.preview} alt="" className="h-12 w-16 rounded-lg object-cover" /> : null}<div className="min-w-0 flex-1"><p className="text-sm font-semibold">{index + 1}. {product?.name ?? `Unavailable product #${id}`}</p><p className="mt-1 text-xs text-[#718079]">{product ? `${product.vendorName} · ${money(product.minPrice)}` : 'Remove this product before saving.'}</p></div><div className="flex gap-1"><button type="button" aria-label={`Move ${product?.name ?? id} up`} disabled={disabled || index === 0} onClick={() => move(index, -1)} className="grid size-8 place-items-center rounded-md border border-[#cdd8d3] disabled:opacity-30"><ArrowUp className="size-4" /></button><button type="button" aria-label={`Move ${product?.name ?? id} down`} disabled={disabled || index === ids.length - 1} onClick={() => move(index, 1)} className="grid size-8 place-items-center rounded-md border border-[#cdd8d3] disabled:opacity-30"><ArrowDown className="size-4" /></button><button type="button" aria-label={`Remove ${product?.name ?? id}`} disabled={disabled} onClick={() => onChange(ids.filter(value => value !== id))} className="grid size-8 place-items-center rounded-md border border-[#e8c8c1] text-[#9d3f31]"><Trash2 className="size-4" /></button></div></div>; })}{!ids.length ? <p className="p-6 text-sm text-[#718079]">Choose products from the list. An empty selection hides the product section.</p> : null}</div>
+        </div>
+    </Panel>;
+}
+
+export function AdminDigitalHomepage() {
+    const [settings, setSettings] = useState<DigitalHomepageSettings | null>(null);
+    const [products, setProducts] = useState<DigitalHomepageProductOption[]>([]);
+    const [loading, setLoading] = useState(true); const [saving, setSaving] = useState(false);
+    const [dirty, setDirty] = useState(false); const [message, setMessage] = useState(''); const [error, setError] = useState('');
+    const load = useCallback(async () => {
+        setLoading(true); setError(''); setMessage('');
+        try { const response = await fetch('/api/admin/digital-homepage', { cache: 'no-store' }); const data = await response.json(); if (!response.ok) throw new Error(data.message || 'Unable to load digital homepage'); setSettings(data.settings); setProducts(data.products); setDirty(false); }
+        catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load digital homepage'); }
+        finally { setLoading(false); }
+    }, []);
+    useEffect(() => { void load(); }, [load]);
+    function update(patch: Partial<DigitalHomepageSettings>) { setSettings(current => current ? { ...current, ...patch } : current); setDirty(true); setMessage(''); setError(''); }
+    async function save() {
+        if (!settings) return; setSaving(true); setError(''); setMessage('');
+        try { const response = await fetch('/api/admin/digital-homepage', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(settings) }); const data = await response.json(); if (!response.ok) throw new Error(data.message || 'Unable to save digital homepage'); setSettings(data.settings); setDirty(false); setMessage('Digital homepage saved. Product selections, order and banner are now live.'); }
+        catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to save digital homepage'); }
+        finally { setSaving(false); }
+    }
+    return <section className="mx-auto w-full max-w-[1500px] px-4 py-8 text-[#26392f] sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-widest text-[#966333]">Storefront management</p><h1 className="mt-2 font-sans text-3xl font-bold">Digital homepage</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-[#63716c]">Choose published digital products, arrange their order and manage the two bottom sections. Product names, images and prices follow the live catalog.</p></div><div className="flex flex-wrap gap-2"><a href="/digital#digital-bottom-sections" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-md border border-[#cdd8d3] px-3 py-2 text-sm font-semibold">Preview page <ExternalLink className="size-4" /></a><Button variant="secondary" disabled={loading || saving} onClick={() => { if (!dirty || window.confirm('Discard unsaved changes?')) void load(); }}><RefreshCw className="size-4" />Reload</Button><Button disabled={!settings || loading || saving || !dirty} onClick={() => void save()}>{saving ? <LoaderCircle className="size-4 animate-spin" /> : <Check className="size-4" />}Save changes</Button></div></div>
+        {error ? <p role="alert" className="mt-5 rounded-md bg-[#fff0ed] p-4 text-sm text-[#9d3f31]">{error}</p> : null}{message ? <p role="status" className="mt-5 rounded-md bg-[#edf8f2] p-4 text-sm text-[#236347]">{message}</p> : null}{dirty ? <p className="mt-4 text-sm text-[#8a632a]">Unsaved changes</p> : null}
+        {loading ? <div className="grid min-h-48 place-items-center"><LoaderCircle aria-label="Loading digital homepage" className="size-7 animate-spin" /></div> : settings ? <fieldset disabled={saving} className="mt-7 space-y-7 disabled:opacity-70">
+            <div><label className="mb-3 flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={settings.trendingEnabled} onChange={event => update({ trendingEnabled: event.target.checked })} className="size-4 accent-[#255038]" />Show Trending this week</label><ProductSelection title="Trending products" description="Choose up to four products. Cards follow this order." ids={settings.trendingProductIds} products={products} max={4} disabled={saving} onChange={trendingProductIds => update({ trendingProductIds })} /></div>
+            <div><label className="mb-3 flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={settings.recentEnabled} onChange={event => update({ recentEnabled: event.target.checked })} className="size-4 accent-[#255038]" />Show bottom product strip</label><div className="mb-4 rounded-md border border-[#dce5df] bg-white p-4"><label className="block max-w-lg text-sm font-semibold">Product display<select aria-label="Product display" className={`${field} mt-2`} value={settings.recentMode} onChange={event => update({ recentMode: event.target.value as DigitalHomepageSettings['recentMode'] })}><option value="RECENTLY_VIEWED">Recently viewed, with selected products for new visitors</option><option value="CURATED">Always show selected products</option></select></label><p className="mt-2 text-xs leading-5 text-[#63716c]">Recently viewed uses the visitor’s actual browsing history from this product pool. Without history, the first three products appear as “Selected for you”. Selected mode always uses your order.</p></div><ProductSelection title="Bottom strip products" description="Select up to 12 eligible products. The strip shows up to three at a time." ids={settings.recentProductIds} products={products} max={12} disabled={saving} onChange={recentProductIds => update({ recentProductIds })} /></div>
+            <Panel><PanelHeader title="Independent creators banner" description="Manage the banner at the bottom of the Digital page." /><div className="space-y-4 p-5"><label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={settings.bannerEnabled} onChange={event => update({ bannerEnabled: event.target.checked })} className="size-4 accent-[#255038]" />Show creator banner</label><label className="block text-sm font-semibold">Heading<input aria-label="Banner heading" maxLength={120} required className={`${field} mt-2`} value={settings.bannerTitle} onChange={event => update({ bannerTitle: event.target.value })} /></label><label className="block text-sm font-semibold">Description<textarea aria-label="Banner description" maxLength={400} required rows={3} className={`${field} mt-2 resize-y`} value={settings.bannerDescription} onChange={event => update({ bannerDescription: event.target.value })} /></label><label className="block max-w-lg text-sm font-semibold">Button text<input aria-label="Banner button text" maxLength={64} required className={`${field} mt-2`} value={settings.bannerButtonLabel} onChange={event => update({ bannerButtonLabel: event.target.value })} /></label><p className="text-xs text-[#63716c]">The button opens approved shops with digital products.</p></div></Panel>
+        </fieldset> : null}
+    </section>;
+}

@@ -29,6 +29,12 @@ import { formatMoney } from '@/lib/format';
 import { useProductVariantImage } from './product-variant-image-context';
 import { EventInquiryForm } from './event-inquiry-form';
 import { DigitalProjectInquiryForm } from './digital-project-inquiry-form';
+import { VerificationIndicators } from '@/features/trust/components/verification-indicators';
+import { PaymentInformation } from '@/features/checkout/components/payment-information';
+import { DeliveryCostEstimator } from '@/features/shipping/components/delivery-cost-estimator';
+import { ProductDeliveryEstimate } from './product-delivery-estimate';
+import { ProductSizeGuide } from './product-size-guide';
+import { ProductPersonalization, ProductSizeGuide as SizeGuide, validateProductPersonalization } from '@/features/vendor-catalog/product-extras';
 import { ClassInquiryForm } from './class-inquiry-form';
 
 interface ProductPurchasePanelProps {
@@ -39,6 +45,7 @@ interface ProductPurchasePanelProps {
     vendor: string;
     vendorSlug: string;
     vendorProfileId?: string;
+    vendorVerified?: boolean;
     brand?: string;
     category: string;
     image: string;
@@ -51,7 +58,12 @@ interface ProductPurchasePanelProps {
     baseCompareAtPrice?: number;
     totalStock?: number;
     variants: CatalogVariant[];
+    sizeGuide?: SizeGuide;
+    personalization?: ProductPersonalization;
     deliveryInformation?: string;
+    deliveryMinDays?: number | null;
+    deliveryMaxDays?: number | null;
+    deliveryEstimateAsOf?: string;
     returnPolicy?: string;
     vendorAvailability?: VendorAvailability;
     availabilitySessions?: CatalogAvailabilitySession[];
@@ -115,6 +127,7 @@ export function ProductPurchasePanel({
     vendor,
     vendorSlug,
     vendorProfileId,
+    vendorVerified,
     brand,
     category,
     image,
@@ -127,6 +140,11 @@ export function ProductPurchasePanel({
     baseCompareAtPrice,
     totalStock,
     variants,
+    sizeGuide,
+    personalization,
+    deliveryMinDays,
+    deliveryMaxDays,
+    deliveryEstimateAsOf,
     deliveryInformation,
     returnPolicy,
     vendorAvailability,
@@ -146,9 +164,12 @@ export function ProductPurchasePanel({
     const [added, setAdded] = useState(false);
     const [reserving, setReserving] = useState(false);
     const [cartError, setCartError] = useState('');
+    const [personalizationAnswer, setPersonalizationAnswer] = useState('');
     const [selectedVariantId, setSelectedVariantId] = useState(variants[0]?.id ?? '');
     const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>(variants[0]?.optionValues ?? {});
     const [bookingDate, setBookingDate] = useState('');
+    const [attendees, setAttendees] = useState<Array<{ fullName: string; email: string }>>([]);
+    const [registrationNote, setRegistrationNote] = useState('');
     const [selectedSessionId, setSelectedSessionId] = useState(String(availabilitySessions[0]?.id ?? ''));
     const [classPurchaseMode, setClassPurchaseMode] = useState<'MONTHLY' | 'ONE_DAY'>('MONTHLY');
     const [selectedTicketId, setSelectedTicketId] = useState(String(eventTicketTypes[0]?.id ?? ''));
@@ -264,8 +285,12 @@ export function ProductPurchasePanel({
 
     const cartItem = (bookingId?: string): MarketplaceCartItem | null => {
         if (!selectedVariant) return null;
+        let answer = '';
+        try { answer = validateProductPersonalization(personalization, personalizationAnswer); } catch (error) { setCartError(error instanceof Error ? error.message : 'Check your personalization'); document.getElementById('product-personalization')?.focus(); return null; }
         return {
-            key: `${productId}:${selectedVariant.id}${bookingId ? `:${bookingId}` : ''}`,
+            key: `${productId}:${selectedVariant.id}${bookingId ? `:${bookingId}` : ''}${answer ? `:personalized:${encodeURIComponent(answer)}` : ''}`,
+            personalization: answer || undefined,
+            personalizationLabel: personalization?.label,
             productId,
             slug,
             name,
@@ -281,6 +306,7 @@ export function ProductPurchasePanel({
             quantity,
             price,
             stock: purchaseLimit,
+            maxOrderQuantity: configuredOrderLimit,
             bookingId,
             requiresShipping: tracksInventory,
         };
@@ -312,6 +338,7 @@ export function ProductPurchasePanel({
         setReserving(true);
         setCartError('');
         try {
+            if (['EVENT', 'TICKET'].includes(type) && Array.from({ length: quantity }, (_, index) => attendees[index]).some(attendee => !attendee || attendee.fullName.trim().length < 2 || (attendee.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(attendee.email)))) throw new Error('Enter a full name and valid optional email for each attendee');
             let startsAt = bookingDate ? new Date(bookingDate) : new Date();
             let endsAt = new Date(startsAt.getTime() + 60 * 60 * 1000);
             if (isMonthlyWorkshop) {
@@ -339,6 +366,8 @@ export function ProductPurchasePanel({
                     startsAt: startsAt.toISOString(),
                     endsAt: endsAt.toISOString(),
                     quantity,
+                    attendeeDetails: ['EVENT', 'TICKET'].includes(type) ? attendees.slice(0, quantity) : undefined,
+                    customerNote: registrationNote,
                 }),
             });
             const result = await response.json() as { id?: string; message?: string };
@@ -373,7 +402,7 @@ export function ProductPurchasePanel({
 
     if (chatEnabled) {
         const isDigitalProject = formTemplateKey === 'custom_digital_project';
-        return <div className="min-w-0 lg:self-start"><div className="flex items-start justify-between gap-4"><div>{brand ? <p className="text-sm font-bold text-[#43574f]">{brand}</p> : null}<Link href={`/vendors/${vendorSlug}`} className="mt-1 inline-flex items-center gap-2 text-sm font-bold text-[#255038] hover:text-[#255038]">{vendor}</Link></div>{previewMode ? <Badge tone="info">Private preview</Badge> : <div className="flex shrink-0 items-center gap-2"><Link href={`/report?${reportParams}`} className="inline-flex h-10 items-center gap-2 rounded-md border border-[#d4ded9] bg-white px-3 text-xs font-bold text-[#52635c] hover:text-[#8c3a18]" title="Report this listing"><Flag className="size-4"/>Report</Link>{wishlistReferenceId ? <WishlistButton item={{ itemType: 'SERVICE', referenceId: wishlistReferenceId, name }} className="size-10 shrink-0 border border-[#d4ded9] shadow-none" /> : null}</div>}</div><h1 className={cn('mt-4 leading-tight text-primary', previewViewport === 'mobile' ? 'text-3xl' : 'text-3xl sm:text-4xl')}>{name}</h1><div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-[#65746e]">{reviewCount ? <><span className="flex items-center gap-1 font-bold text-[#2f413a]"><Star className="size-4 fill-[#b78f58] text-[#b78f58]" />{rating}</span><a href="#reviews" className="underline-offset-4 hover:underline">{reviewCount} verified reviews</a></> : <span>No reviews yet</span>}<span className="text-[#b9c2be]">|</span><span className="inline-flex items-center gap-1.5"><MapPin className="size-4" />{location}</span>{badge && badge !== 'New' ? <Badge tone="info">{badge}</Badge> : null}</div><div className="mt-6"><p className="text-xs font-black uppercase text-[#718079]">Pricing</p><p className="mt-1 text-2xl font-black text-[#255038]">Personalized quotation</p><p className="mt-1 text-sm leading-6 text-[#64736d]">{isDigitalProject ? 'Final pricing is based on the agreed concepts, deliverables, formats, revisions, and deadline.' : 'Final pricing is based on your date, guest count, venue, design, and selected services.'}</p></div>{isDigitalProject ? <DigitalProjectInquiryForm productId={wishlistReferenceId ?? productId} slug={slug} category={category} vendor={vendor} previewMode={previewMode} /> : <EventInquiryForm productId={wishlistReferenceId ?? productId} slug={slug} category={category} vendor={vendor} previewMode={previewMode} />}<div className="mt-5 grid grid-cols-2 gap-3 text-xs font-semibold text-[#476057]"><span className="flex items-center gap-2"><ShieldCheck className="size-4 text-[#255038]" />Protected payment</span><span className="flex items-center gap-2"><Check className="size-4 text-[#255038]" />Marketplace seller</span></div></div>;
+        return <div className="min-w-0 lg:self-start"><div className="flex items-start justify-between gap-4"><div>{brand ? <p className="text-sm font-bold text-[#43574f]">{brand}</p> : null}<Link href={`/vendors/${vendorSlug}`} className="mt-1 inline-flex items-center gap-2 text-sm font-bold text-[#255038] hover:text-[#255038]">{vendor}</Link></div>{previewMode ? <Badge tone="info">Private preview</Badge> : <div className="flex shrink-0 items-center gap-2"><Link href={`/report?${reportParams}`} className="inline-flex h-10 items-center gap-2 rounded-md border border-[#d4ded9] bg-white px-3 text-xs font-bold text-[#52635c] hover:text-[#8c3a18]" title="Report this listing"><Flag className="size-4"/>Report</Link>{wishlistReferenceId ? <WishlistButton item={{ itemType: 'SERVICE', referenceId: wishlistReferenceId, name }} className="size-10 shrink-0 border border-[#d4ded9] shadow-none" /> : null}</div>}</div><h1 className={cn('mt-4 leading-tight text-primary', previewViewport === 'mobile' ? 'text-3xl' : 'text-3xl sm:text-4xl')}>{name}</h1><div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-[#65746e]">{reviewCount ? <><span className="flex items-center gap-1 font-bold text-[#2f413a]"><Star className="size-4 fill-[#b78f58] text-[#b78f58]" />{rating}</span><a href="#reviews" className="underline-offset-4 hover:underline">{reviewCount} verified reviews</a></> : <span>No reviews yet</span>}<span className="text-[#b9c2be]">|</span><span className="inline-flex items-center gap-1.5"><MapPin className="size-4" />{location}</span>{badge && badge !== 'New' ? <Badge tone="info">{badge}</Badge> : null}</div><div className="mt-6"><p className="text-xs font-black uppercase text-[#718079]">Pricing</p><p className="mt-1 text-2xl font-black text-[#255038]">Personalized quotation</p><p className="mt-1 text-sm leading-6 text-[#64736d]">{isDigitalProject ? 'Final pricing is based on the agreed concepts, deliverables, formats, revisions, and deadline.' : 'Final pricing is based on your date, guest count, venue, design, and selected services.'}</p></div>{isDigitalProject ? <DigitalProjectInquiryForm productId={wishlistReferenceId ?? productId} slug={slug} category={category} vendor={vendor} previewMode={previewMode} /> : <EventInquiryForm productId={wishlistReferenceId ?? productId} slug={slug} category={category} vendor={vendor} previewMode={previewMode} />}{!previewMode ? <><VerificationIndicators vendorVerified={vendorVerified} /><PaymentInformation /></> : null}</div>;
     }
 
     return (
@@ -393,6 +422,7 @@ export function ProductPurchasePanel({
                     }} className="size-10 shrink-0 border border-[#d4ded9] shadow-none" /> : null}</div>}
             </div>
 
+            {!previewMode ? <VerificationIndicators vendorVerified={vendorVerified} /> : null}
             <h1 className={cn('mt-4 leading-tight text-primary', previewViewport === 'mobile' ? 'text-3xl' : 'text-3xl sm:text-4xl')}>{name}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-[#65746e]">
                 {reviewCount ? (
@@ -428,7 +458,7 @@ export function ProductPurchasePanel({
             <div className="mt-6 divide-y divide-[#e1e7e4] rounded-md border border-[#d6dfdb]">
                 <div className="flex items-start gap-3 px-4 py-3.5">
                     <Truck className="mt-0.5 size-4 shrink-0 text-[#255038]" />
-                    <div><p className="text-sm font-bold">Fulfilment</p><p className="mt-0.5 text-xs leading-5 text-[#64736d]">{isMonthlyWorkshop ? fulfilment.delivery : deliveryInformation || fulfilment.delivery}</p></div>
+                    <div><p className="text-sm font-bold">{tracksInventory ? 'Estimated delivery' : 'Fulfilment'}</p>{tracksInventory ? <ProductDeliveryEstimate minDays={deliveryMinDays} maxDays={deliveryMaxDays} asOf={deliveryEstimateAsOf} paused={!!perishableUnavailable} /> : null}{!tracksInventory || deliveryInformation ? <p className="mt-0.5 text-xs leading-5 text-[#64736d]">{isMonthlyWorkshop ? fulfilment.delivery : deliveryInformation || fulfilment.delivery}</p> : null}</div>
                 </div>
                 <div className="flex items-start gap-3 px-4 py-3.5">
                     <PackageCheck className="mt-0.5 size-4 shrink-0 text-[#255038]" />
@@ -437,6 +467,9 @@ export function ProductPurchasePanel({
             </div>
 
             {isMonthlyWorkshop ? <ClassInquiryForm productId={wishlistReferenceId ?? productId} slug={slug} vendor={vendor} classOptions={availabilitySessions.filter(session => session.scheduleType === 'SUBSCRIPTION_CLASS')} previewMode={previewMode} /> : null}
+
+            {sizeGuide ? <div className="mt-4"><ProductSizeGuide guide={sizeGuide} /></div> : null}
+            {personalization ? <div className="mt-5 rounded-xl border border-primary/15 bg-secondary/40 p-4"><label htmlFor="product-personalization" className="block text-sm font-semibold text-primary">{personalization.label}{personalization.required ? ' *' : ' (optional)'}</label>{personalization.instructions ? <p id="personalization-help" className="mt-2 whitespace-pre-line text-xs leading-6 text-muted-foreground">{personalization.instructions}</p> : null}<textarea id="product-personalization" required={personalization.required} aria-describedby="personalization-help personalization-count" maxLength={personalization.maxLength} value={personalizationAnswer} onChange={event => { setPersonalizationAnswer(event.target.value); setAdded(false); setCartError(''); }} rows={3} className="mt-3 w-full rounded-lg border border-primary/25 bg-card px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/20" /><p id="personalization-count" className="mt-1 text-right text-xs text-muted-foreground">{personalizationAnswer.length}/{personalization.maxLength}</p></div> : null}
 
             {optionGroups.length ? (
                 <div className="mt-6 space-y-5">
@@ -546,12 +579,13 @@ export function ProductPurchasePanel({
                         </select>
                     </label>
                 ) : ['EVENT', 'TICKET'].includes(type) ? (
-                    <label className="block text-sm font-bold">
+                    <><label className="block text-sm font-bold">
                         Choose a ticket
                         <select value={String(selectedTicket?.id ?? '')} onChange={event => { setSelectedTicketId(event.target.value); setQuantity(1); setAdded(false); }} className="mt-2 h-11 w-full rounded-md border border-[#ccd7d2] bg-white px-3 text-sm outline-none focus:border-[#255038] focus:ring-2 focus:ring-[#dcece6]">
                             {!selectableTickets.length ? <option value="">No tickets currently available</option> : selectableTickets.map(ticket => <option key={ticket.id} value={ticket.id}>{ticket.name} · {formatMoney(ticket.price / 100)} · {Math.max(0, ticket.quantity - (ticket.soldCount ?? 0))} available</option>)}
                         </select>
-                    </label>
+                    </label><label className="mt-3 block text-sm font-bold">Number of tickets<input aria-label="Number of tickets" type="number" min={1} max={Math.max(1, purchaseLimit)} value={quantity} onChange={event => setQuantity(Math.max(1, Math.min(purchaseLimit || 1, Number(event.target.value) || 1)))} className="mt-2 h-11 w-full rounded-md border border-[#ccd7d2] bg-white px-3 text-sm" /></label>
+                    <fieldset className="mt-4 space-y-3 rounded-lg border border-[#d8e1dd] p-4"><legend className="px-1 text-sm font-bold">Attendee registration</legend>{Array.from({ length: quantity }, (_, index) => <div key={index} className="grid gap-3 sm:grid-cols-2"><label className="text-xs font-semibold">Attendee {index + 1} full name *<input aria-label={`Attendee ${index + 1} full name`} autoComplete="name" maxLength={120} value={attendees[index]?.fullName || ''} onChange={event => setAttendees(current => Array.from({ length: quantity }, (_, i) => ({ fullName: current[i]?.fullName || '', email: current[i]?.email || '', ...(i === index ? { fullName: event.target.value } : {}) })))} className="mt-1 h-10 w-full rounded-md border border-[#ccd7d2] px-3 text-sm" /></label><label className="text-xs font-semibold">Email (optional)<input aria-label={`Attendee ${index + 1} email`} type="email" maxLength={255} value={attendees[index]?.email || ''} onChange={event => setAttendees(current => Array.from({ length: quantity }, (_, i) => ({ fullName: current[i]?.fullName || '', email: current[i]?.email || '', ...(i === index ? { email: event.target.value } : {}) })))} className="mt-1 h-10 w-full rounded-md border border-[#ccd7d2] px-3 text-sm" /></label></div>)}<label className="block text-xs font-semibold">Registration note (optional)<textarea aria-label="Registration note" value={registrationNote} onChange={event => setRegistrationNote(event.target.value)} maxLength={1000} rows={2} className="mt-1 w-full rounded-md border border-[#ccd7d2] px-3 py-2 text-sm" /></label><p className="text-xs leading-5 text-[#63716c]">Your places are reserved while you complete checkout. Tickets are available in Bookings after payment is confirmed.</p></fieldset></>
                 ) : (
                     <div className="flex items-center justify-between gap-4">
                         <span className="text-sm font-bold">Quantity</span>
@@ -616,12 +650,7 @@ export function ProductPurchasePanel({
                 </div>
             ) : null}
 
-            <div className="mt-5 grid grid-cols-2 gap-3 text-xs font-semibold text-[#476057]">
-                <span className="flex items-center gap-2"><ShieldCheck className="size-4 text-[#255038]" />Safe payment</span>
-                <span className="flex items-center gap-2"><Truck className="size-4 text-[#255038]" />Secure fulfilment</span>
-                <span className="flex items-center gap-2"><Check className="size-4 text-[#255038]" />Marketplace seller</span>
-                <span className="flex items-center gap-2"><ShieldCheck className="size-4 text-[#255038]" />Purchase protection</span>
-            </div>
+            {!previewMode ? <>{tracksInventory ? <DeliveryCostEstimator items={selectedVariant ? [{ variantId: selectedVariant.id, quantity }] : []} disabled={!!perishableUnavailable} /> : null}<PaymentInformation /></> : null}
         </div>
     );
 }

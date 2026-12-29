@@ -165,7 +165,7 @@ export function VendorOnboardingWizard() {
                             <div className="rounded-xl border border-[#dfd1ae] bg-[#fffdf7] p-6 sm:p-8">
                                 <LoginForm
                                     returnTo="/apply/vendor"
-                                    onSignedIn={() => void form.load()}
+                                    onSignedIn={() => window.location.assign('/apply/vendor')}
                                     onVerificationRequired={() => setMode('verify')}
                                 />
                             </div>

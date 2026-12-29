@@ -20,6 +20,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         const input = await request.json() as {
             status?: string;
             trackingCode?: string;
+            courierName?: string;
+            trackingUrl?: string;
+            trackingOnly?: boolean;
             statusNote?: string;
             lineAdjustments?: Array<{ variantId?: string; quantity?: number; reason?: string }>;
         };
@@ -32,7 +35,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
                 input: {
                     orderId: id,
                     status: input.status,
-                    trackingCode: input.trackingCode || null,
+                    trackingCode: input.trackingCode ?? null,
+                    courierName: input.courierName ?? null,
+                    trackingUrl: input.trackingUrl ?? null,
+                    trackingOnly: input.trackingOnly === true,
                     statusNote: input.statusNote || null,
                     lineAdjustments: input.lineAdjustments?.length ? input.lineAdjustments : null,
                 },

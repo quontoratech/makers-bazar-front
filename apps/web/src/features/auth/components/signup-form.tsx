@@ -10,7 +10,7 @@ import { PasswordField } from './password-field';
 
 const inputClass = 'mt-2 h-11 w-full rounded-md border border-[#ddcda9] bg-[#fffdf5] px-3 text-sm outline-none focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6]';
 
-export function SignupForm({ onRegistered, vendor = false }: { onRegistered?: () => void; vendor?: boolean } = {}) {
+export function SignupForm({ onRegistered, vendor = false, initialEmail = '' }: { onRegistered?: () => void; vendor?: boolean; initialEmail?: string } = {}) {
     const router = useRouter();
     const [submitting, setSubmitting] = useState(false);
     const [message, setMessage] = useState('');
@@ -60,7 +60,7 @@ export function SignupForm({ onRegistered, vendor = false }: { onRegistered?: ()
                 <label className="text-sm font-bold text-[#34483f]">Last name<input required name="lastName" autoComplete="family-name" className={inputClass} /></label>
             </div>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
-                <label className="text-sm font-bold text-[#34483f]">Email address<input required type="email" name="emailAddress" autoComplete="email" className={inputClass} /></label>
+                <label className="text-sm font-bold text-[#34483f]">Email address<input required type="email" name="emailAddress" defaultValue={initialEmail} autoComplete="email" className={inputClass} /></label>
                 <label className="text-sm font-bold text-[#34483f]">Mobile number<input required={vendor} type="tel" name="phoneNumber" autoComplete="tel" className={inputClass} /></label>
                 <PasswordField label="Password" name="password" autoComplete="new-password" minLength={12} containerClassName="" />
                 <PasswordField label="Confirm password" name="confirmPassword" autoComplete="new-password" minLength={12} containerClassName="" />

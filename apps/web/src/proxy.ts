@@ -28,7 +28,7 @@ export function proxy(request: NextRequest) {
     if (pathname.startsWith('/dashboard')) {
         if (!session || !authToken) {
             const loginUrl = new URL('/login', request.url);
-            loginUrl.searchParams.set('next', `${pathname}${search}`);
+            loginUrl.searchParams.set('returnTo', `${pathname}${search}`);
             return clearAuthCookies(NextResponse.redirect(loginUrl));
         }
         if (session.mustChangePassword) {

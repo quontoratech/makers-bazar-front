@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
+import { CustomerSupportAccess } from '@/components/storefront/customer-support-access';
 import { NavigationProgress } from '@/components/storefront/navigation-progress';
 
 import './globals.css';
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                     <NavigationProgress />
                 </Suspense>
                 {children}
+                <CustomerSupportAccess />
             </body>
         </html>
     );

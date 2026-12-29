@@ -11,6 +11,8 @@ import { CategoryFields } from './category-fields';
 import { CascadingCategorySelector } from './cascading-category-selector';
 import { ProductMediaField } from './product-media-field';
 import { StructuredListingFields } from './structured-listing-fields';
+import { ProductExtraFields, ProductMediaUpload } from './product-extra-fields';
+import { ProductSizeGuide, ProductPersonalization, normalizeProductSizeGuide, normalizeProductPersonalization } from '../product-extras';
 import { VariantBuilder } from './variant-builder';
 import {
     CatalogAsset,
@@ -60,7 +62,7 @@ function skuFromName(name: string) {
 
 export type VendorProductEditorMode = 'PRODUCT' | 'WORKSHOP' | 'EVENT';
 
-export function VendorProductEditor({ productId, mode = 'PRODUCT' }: { productId?: string; mode?: VendorProductEditorMode }) {
+export function VendorProductEditor({ productId, mode = 'PRODUCT', apiBase = '/api/vendor/catalog', workspacePath, onSaved }: { productId?: string; mode?: VendorProductEditorMode; apiBase?: string; workspacePath?: string; onSaved?: (product: CatalogProduct) => void }) {
     const router = useRouter();
     const editing = Boolean(productId);
     const [categories, setCategories] = useState<CatalogCategoryNode[]>([]);
@@ -71,6 +73,11 @@ export function VendorProductEditor({ productId, mode = 'PRODUCT' }: { productId
     const [attributes, setAttributes] = useState<Record<string, unknown>>({});
     const [optionGroups, setOptionGroups] = useState<ProductOptionGroupDraft[]>([]);
     const [variants, setVariants] = useState<ProductVariantDraft[]>([initialVariant]);
+    const [videoUrl, setVideoUrl] = useState('');
+    const [sizeGuide, setSizeGuide] = useState<ProductSizeGuide>();
+    const [personalization, setPersonalization] = useState<ProductPersonalization>();
+    const [mediaUploads, setMediaUploads] = useState(0);
+    const mediaBusy = (busy: boolean) => setMediaUploads(count => Math.max(0, count + (busy ? 1 : -1)));
     const [files, setFiles] = useState<File[]>([]);
     const [existingAssets, setExistingAssets] = useState<CatalogAsset[]>([]);
     const [deliveryProfiles, setDeliveryProfiles] = useState<MarketplaceDeliveryProfile[]>([]);
@@ -130,9 +137,9 @@ export function VendorProductEditor({ productId, mode = 'PRODUCT' }: { productId
 
     useEffect(() => {
         Promise.all([
-            fetch('/api/vendor/catalog/categories'),
-            productId ? fetch(`/api/vendor/catalog/${productId}`) : Promise.resolve(undefined),
-            fetch('/api/vendor/shipping', { cache: 'no-store' }),
+            fetch(`${apiBase}/categories`),
+            productId ? fetch(`${apiBase}/${productId}`) : Promise.resolve(undefined),
+            fetch(apiBase === '/api/vendor/catalog' ? '/api/vendor/shipping' : `${apiBase}/shipping`, { cache: 'no-store' }),
         ])
             .then(async ([categoriesResponse, productResponse, shippingResponse]) => {
                 const categoryResult = await categoriesResponse.json() as CatalogCategoryNode[] & { message?: string };
@@ -151,7 +158,7 @@ export function VendorProductEditor({ productId, mode = 'PRODUCT' }: { productId
                 const selectedCategory = categoryResult.find(item => item.id === result.categoryId)
                     ?? categoryResult.find(item => item.code === result.categoryCode);
                 if (!selectedCategory) throw new Error('The saved product category could not be resolved');
-                const schemaResponse = await fetch(`/api/vendor/catalog/categories/${selectedCategory.id}`, { cache: 'no-store' });
+                const schemaResponse = await fetch(`${apiBase}/categories/${selectedCategory.id}`, { cache: 'no-store' });
                 const schemaResult = await schemaResponse.json() as CatalogResolvedFormSchema & { message?: string };
                 if (!schemaResponse.ok) throw new Error(schemaResult.message ?? 'Unable to load the saved category form');
                 const storedAttributes = Object.keys(result.fieldValues ?? {}).length ? result.fieldValues : result.metadata.attributes ?? {};
@@ -164,6 +171,9 @@ export function VendorProductEditor({ productId, mode = 'PRODUCT' }: { productId
                     ? [...result.assets].sort((left, right) => left.id === featuredId ? -1 : right.id === featuredId ? 1 : 0)
                     : result.assets;
                 setProduct(result);
+                setVideoUrl(result.metadata.stylingVideoUrl ?? '');
+                setSizeGuide(result.metadata.sizeGuide);
+                setPersonalization(result.metadata.personalization);
                 setCategoryId(selectedCategory.id);
                 setFormSchema(schemaResult);
                 setName(result.name);
@@ -200,7 +210,7 @@ export function VendorProductEditor({ productId, mode = 'PRODUCT' }: { productId
             })
             .catch(error => setMessage(error instanceof Error ? error.message : 'Unable to load product editor'))
             .finally(() => setLoading(false));
-    }, [productId]);
+    }, [productId, apiBase]);
 
     async function chooseCategory(nextCategoryId: string) {
         if (!nextCategoryId || nextCategoryId === categoryId) return;
@@ -213,7 +223,7 @@ export function VendorProductEditor({ productId, mode = 'PRODUCT' }: { productId
                 setMessage('Choose an approved subcategory to continue');
                 return;
             }
-            const response = await fetch(`/api/vendor/catalog/categories/${nextCategoryId}`, { cache: 'no-store' });
+            const response = await fetch(`${apiBase}/categories/${nextCategoryId}`, { cache: 'no-store' });
             const nextSchema = await response.json() as CatalogResolvedFormSchema & { message?: string };
             if (!response.ok) throw new Error(nextSchema.message ?? 'Unable to load category form');
             const expectedListingType = mode === 'EVENT' ? 'EVENT' : 'WORKSHOP_EXPERIENCE';
@@ -315,6 +325,8 @@ export function VendorProductEditor({ productId, mode = 'PRODUCT' }: { productId
             return;
         }
 
+        if (mediaUploads) { setMessage('Wait for your media upload to finish'); return; }
+        try { normalizeProductSizeGuide(tracksInventory ? sizeGuide : undefined); normalizeProductPersonalization(tracksInventory ? personalization : undefined); } catch (error) { setMessage(error instanceof Error ? error.message : 'Check sizing and personalization settings'); return; }
         const form = new FormData(event.currentTarget);
         setSubmitting(true);
         try {
@@ -323,7 +335,7 @@ export function VendorProductEditor({ productId, mode = 'PRODUCT' }: { productId
                 setProgress('Uploading product images');
                 const media = new FormData();
                 files.forEach(file => media.append('files', file));
-                const mediaResponse = await fetch('/api/vendor/catalog/assets', { method: 'POST', body: media });
+                const mediaResponse = await fetch(`${apiBase}/assets`, { method: 'POST', body: media });
                 const mediaResult = await mediaResponse.json() as CatalogAsset[] & { message?: string };
                 if (!mediaResponse.ok) throw new Error(mediaResult.message ?? 'Image upload failed');
                 uploaded = mediaResult;
@@ -359,7 +371,9 @@ export function VendorProductEditor({ productId, mode = 'PRODUCT' }: { productId
                 brand: String(form.get('brand') ?? '').trim() || undefined,
                 tags: String(form.get('tags') ?? '').split(',').map(tag => tag.trim()).filter(Boolean),
                 attributes: normalizedAttributes,
-                stylingVideoUrl: String(form.get('stylingVideoUrl') ?? '').trim() || undefined,
+                stylingVideoUrl: videoUrl.trim() || undefined,
+                sizeGuide: tracksInventory ? sizeGuide ?? null : null,
+                personalization: tracksInventory ? personalization ?? null : null,
                 deliveryInformation: String(form.get('deliveryInformation') ?? '').trim() || undefined,
                 shippingProfileId: requiresDelivery ? shippingProfileId : undefined,
                 returnPolicy: String(form.get('returnPolicy') ?? '').trim() || undefined,
@@ -424,7 +438,7 @@ export function VendorProductEditor({ productId, mode = 'PRODUCT' }: { productId
                     },
                 })),
             };
-            const response = await fetch(editing ? `/api/vendor/catalog/${productId}` : '/api/vendor/catalog', {
+            const response = await fetch(editing ? `${apiBase}/${productId}` : apiBase, {
                 method: editing ? 'PATCH' : 'POST',
                 headers: { 'content-type': 'application/json' },
                 body: JSON.stringify(payload),
@@ -432,7 +446,7 @@ export function VendorProductEditor({ productId, mode = 'PRODUCT' }: { productId
             const result = await response.json() as CatalogProduct & { message?: string };
             if (!response.ok) throw new Error(result.message ?? 'Product draft could not be saved');
             sessionStorage.setItem('marketplace-product-drafted', result.name);
-            router.replace(editorPreviewPath(mode, result.id));
+            if (onSaved) onSaved(result); else router.replace(editorPreviewPath(mode, result.id));
             router.refresh();
         } catch (error) {
             setMessage(error instanceof Error ? error.message : 'Product draft could not be saved');
@@ -448,7 +462,7 @@ export function VendorProductEditor({ productId, mode = 'PRODUCT' }: { productId
     if (editing && !product) {
         return (
             <main className="mx-auto max-w-[1500px] px-4 py-8 sm:px-6 lg:px-8">
-                <Link href={editorWorkspacePath(mode)} className="inline-flex items-center gap-2 text-sm font-bold text-[#52635c] hover:text-[#255038]"><ArrowLeft className="size-4" /> {editorWorkspaceLabel(mode)}</Link>
+                <Link href={workspacePath || editorWorkspacePath(mode)} className="inline-flex items-center gap-2 text-sm font-bold text-[#52635c] hover:text-[#255038]"><ArrowLeft className="size-4" /> {editorWorkspaceLabel(mode)}</Link>
                 <div className="mt-6 border border-[#efcbc5] bg-[#fff4f2] px-5 py-4 text-sm font-semibold text-[#8c3a18]" role="alert">{message || 'Unable to load product'}</div>
             </main>
         );
@@ -460,7 +474,7 @@ export function VendorProductEditor({ productId, mode = 'PRODUCT' }: { productId
 
     return (
         <main className="mx-auto max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-            <Link href={editorWorkspacePath(mode)} className="inline-flex items-center gap-2 text-sm font-bold text-[#52635c] hover:text-[#255038]"><ArrowLeft className="size-4" /> {editorWorkspaceLabel(mode)}</Link>
+            <Link href={workspacePath || editorWorkspacePath(mode)} className="inline-flex items-center gap-2 text-sm font-bold text-[#52635c] hover:text-[#255038]"><ArrowLeft className="size-4" /> {editorWorkspaceLabel(mode)}</Link>
             <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                     <p className="text-xs font-bold uppercase text-[#8c3a18]">Vendor catalog</p>
@@ -470,7 +484,7 @@ export function VendorProductEditor({ productId, mode = 'PRODUCT' }: { productId
                 <span className="inline-flex h-9 items-center gap-2 self-start rounded-md bg-[#e7f2ed] px-3 text-xs font-bold text-[#27624c]"><CheckCircle2 className="size-4" /> Vendor-owned listing</span>
             </div>
 
-            <form key={product?.id ?? 'new'} onSubmit={submit} className="mt-7 overflow-hidden border border-[#d8e1dd] bg-white">
+            <form key={product?.id ?? 'new'} method="post" onSubmit={submit} className="mt-7 overflow-hidden border border-[#d8e1dd] bg-white">
                 <section className="border-b border-[#dfe6e3] p-5 sm:p-6">
                     <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
                         <div><h2 className="text-base font-bold text-[#263830]">Category</h2><p className="mt-2 text-xs leading-5 text-[#718079]">This controls required attributes, inventory, and fulfilment fields.</p></div>
@@ -550,7 +564,7 @@ export function VendorProductEditor({ productId, mode = 'PRODUCT' }: { productId
                     <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
                         <div><h2 className="text-base font-bold text-[#263830]">Storefront and policies</h2><p className="mt-2 text-xs leading-5 text-[#718079]">Customer-facing fulfilment, returns, media, and listing notices.</p></div>
                         <div className="grid gap-5 sm:grid-cols-2">
-                            <label className="text-sm font-bold text-[#34483f] sm:col-span-2">{isEventListing ? 'Promotional video URL' : 'Product video URL'}<input type="url" name="stylingVideoUrl" defaultValue={product?.metadata.stylingVideoUrl} className={inputClass} placeholder="https://.../video.mp4" /></label>
+                            <div className="sm:col-span-2"><h3 className="mb-3 text-sm font-bold text-[#34483f]">{isEventListing ? 'Promotional video' : 'Product video'}</h3><ProductMediaUpload uploadUrl={`${apiBase}/media`} purpose="video" value={videoUrl} onChange={setVideoUrl} onBusy={mediaBusy} /><label className="mt-4 block text-xs font-semibold text-[#52635c]">Or use a direct MP4 / WebM URL<input type="url" name="stylingVideoUrl" value={videoUrl} onChange={event => setVideoUrl(event.target.value)} className={inputClass} placeholder="https://.../video.mp4" /></label></div>
                             <label className="text-sm font-bold text-[#34483f]">{isEventListing ? 'Event access information' : 'Delivery information'}<textarea name="deliveryInformation" rows={4} defaultValue={product?.metadata.deliveryInformation} className="mt-2 w-full rounded-md border border-[#cdd8d3] bg-white p-3 text-sm outline-none focus:border-[#255038] focus:ring-2 focus:ring-[#dcece6]" placeholder={isEventListing ? 'Entry time, check-in, ticket collection, parking, and access instructions' : 'Dispatch timing and expected delivery'} /></label>
                             <label className="text-sm font-bold text-[#34483f]">Return or cancellation policy<textarea name="returnPolicy" rows={4} defaultValue={product?.metadata.returnPolicy} className="mt-2 w-full rounded-md border border-[#cdd8d3] bg-white p-3 text-sm outline-none focus:border-[#255038] focus:ring-2 focus:ring-[#dcece6]" placeholder="Eligibility, time window, and exclusions" /></label>
                             <label className="text-sm font-bold text-[#34483f] sm:col-span-2">{isEventListing ? 'Event disclaimer' : 'Product disclaimer'}<textarea name="disclaimer" rows={3} defaultValue={product?.metadata.disclaimer} className="mt-2 w-full rounded-md border border-[#cdd8d3] bg-white p-3 text-sm outline-none focus:border-[#255038] focus:ring-2 focus:ring-[#dcece6]" placeholder={isEventListing ? 'Age limits, accessibility, venue restrictions, or other important notes' : 'Colour, sizing, allergy, access, or service limitations'} /></label>
@@ -602,12 +616,14 @@ export function VendorProductEditor({ productId, mode = 'PRODUCT' }: { productId
                     </div>
                 </section>
 
+                {tracksInventory ? <ProductExtraFields key={product?.id ?? 'new'} sizeGuide={sizeGuide} personalization={personalization} onSizeGuide={setSizeGuide} onPersonalization={setPersonalization} onBusy={mediaBusy} /> : null}
+
                 {message ? <div className="border-t border-[#efcbc5] bg-[#fff4f2] px-5 py-4 text-sm font-semibold text-[#8c3a18]" role="alert">{message}</div> : null}
                 <footer className="flex flex-col-reverse gap-3 border-t border-[#dfe6e3] bg-[#f7f9f8] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                     <p className="max-w-2xl text-xs leading-5 text-[#718079]">Saving creates a private draft and opens the storefront preview. The product remains hidden until you review desktop and mobile views and publish it.</p>
-                    <Button type="submit" disabled={submitting}>
+                    <Button type="submit" disabled={submitting || mediaUploads > 0}>
                         {submitting ? <LoaderCircle className="size-4 animate-spin" /> : <Eye className="size-4" />}
-                        {submitting ? progress : 'Save draft and preview'}
+                        {submitting ? progress : onSaved ? 'Save event draft' : 'Save draft and preview'}
                     </Button>
                 </footer>
             </form>

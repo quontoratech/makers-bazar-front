@@ -1,3 +1,4 @@
+import { AdminDigitalHomepage } from '@/features/digital/components/admin-digital-homepage';
 import { MarketplaceRole } from '@marketplace/contracts';
 import { notFound, redirect } from 'next/navigation';
 
@@ -7,6 +8,9 @@ import { WorkspaceOverview } from '@/components/dashboard/workspace-overview';
 import { workspaceDefinitions } from '@/data/workspace-data';
 import { AdminRoleApplications } from '@/features/applications/components/admin-role-applications';
 import { CustomerSettingsPage } from '@/features/customer/components/customer-settings-page';
+import { AdminEventsWorkspace } from '@/features/events/components/admin-events-workspace';
+import { AdminFeaturedProviders } from '@/features/services/components/admin-featured-providers';
+import { SuperAdminOrganicHomepage } from '@/features/storefront-categories/components/super-admin-organic-homepage';
 import { SuperAdminCatalogManagement } from '@/features/category-management/components/super-admin-catalog-management';
 import { SuperAdminCategoryRequests } from '@/features/category-access/components/super-admin-category-requests';
 import { VendorCategoryAccessPage } from '@/features/category-access/components/vendor-category-access-page';
@@ -159,6 +163,11 @@ export default async function WorkspaceRoute({
         : role === 'vendor' && sectionName === 'cases'
             ? 'vendor' as const
             : undefined;
+    const isSuperAdminEvents = role === 'super-admin' && sectionName === 'events';
+    const isSuperAdminEventsHomepage = role === 'super-admin' && sectionName === 'events-homepage';
+    const isSuperAdminServicesHomepage = role === 'super-admin' && sectionName === 'services-homepage';
+    const isSuperAdminDigitalHomepage = role === 'super-admin' && sectionName === 'digital-homepage';
+    const isSuperAdminOrganicHomepage = role === 'super-admin' && sectionName === 'organic-homepage';
     const isSuperAdminCatalog = role === 'super-admin' && sectionName === 'catalog';
     const isSuperAdminCategoryRequests = role === 'super-admin' && sectionName === 'category-requests';
     const isSuperAdminReviewRewards = role === 'super-admin' && sectionName === 'reviews';
@@ -441,6 +450,16 @@ export default async function WorkspaceRoute({
                 ? <SuperAdminCustomerRefunds />
                 : returnCaseRole
                 ? <ReturnCasesWorkspace role={returnCaseRole} initialOrderId={order} initialCaseId={caseId} />
+                : isSuperAdminEvents
+                ? <AdminEventsWorkspace />
+                : isSuperAdminEventsHomepage
+                ? <SuperAdminOrganicHomepage pageKey="events" />
+                : isSuperAdminServicesHomepage
+                ? <><SuperAdminOrganicHomepage pageKey="services" /><AdminFeaturedProviders /></>
+                : isSuperAdminDigitalHomepage
+                ? <AdminDigitalHomepage />
+                : isSuperAdminOrganicHomepage
+                ? <SuperAdminOrganicHomepage />
                 : isSuperAdminCatalog
                 ? <SuperAdminCatalogManagement />
                 : isSuperAdminCategoryRequests

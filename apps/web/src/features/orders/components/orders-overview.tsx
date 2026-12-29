@@ -38,7 +38,7 @@ export function OrdersOverview({ role, displayName, orders, loadError }: OrdersO
         ? [
             { label: 'Active orders', value: count(activeStatuses), icon: Truck },
             { label: 'Purchases', value: count(completedStatuses), icon: CheckCircle2 },
-            { label: 'Saved items', value: savedItems, icon: Heart },
+            { label: 'Wishlist', value: savedItems, icon: Heart },
             { label: 'Returns & refunds', value: count(returnStatuses), icon: RotateCcw },
         ]
         : [

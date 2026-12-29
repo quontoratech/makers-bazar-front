@@ -1,5 +1,6 @@
 'use client';
 
+import { groupCartItems } from './cart-quantities';
 import { MarketplaceCartItem } from './types';
 
 export const CART_STORAGE_KEY = 'marketsquare-cart';
@@ -88,106 +89,79 @@ export function writeCart(items: MarketplaceCartItem[]) {
     notifyCartUpdated();
 }
 
+async function reserveVariantRows(items: MarketplaceCartItem[], variantId: string) {
+    const rows = items.filter(item => item.variantId === variantId);
+    const quantity = rows.reduce((sum, item) => sum + item.quantity, 0);
+    const limit = Math.min(99, ...rows.map(item => item.maxOrderQuantity ?? 99));
+    if (quantity > limit) throw new Error(`This option is limited to ${limit} per basket, including personalized units`);
+    const cartToken = getCartToken();
+    if (!quantity) { await reservationRequest('DELETE', { cartToken, variantId }); return items; }
+    const reservation = await reservationRequest('POST', { cartToken, variantId, quantity });
+    const totalAvailable = quantity + reservation.saleableStock;
+    return items.map(item => item.variantId !== variantId ? item : { ...item, cartToken, reservationExpiresAt: reservation.expiresAt, stock: Math.max(item.quantity, Math.min(limit - (quantity - item.quantity), totalAvailable - (quantity - item.quantity))) });
+}
+
+// Serialize browser mutations so quick additions from different makers cannot overwrite each other.
+let pendingCartMutation: Promise<unknown> = Promise.resolve();
+function withCartMutation<T>(action: () => Promise<T>): Promise<T> {
+    const result = pendingCartMutation.then(action, action);
+    pendingCartMutation = result.then(() => undefined, () => undefined);
+    return result;
+}
+
 export async function addCartItem(item: MarketplaceCartItem) {
-    const items = readCart();
-    const existing = items.find(candidate => candidate.key === item.key);
-    const requestedQuantity = existing
-        ? Math.min(existing.stock ?? 99, existing.quantity + item.quantity)
-        : item.quantity;
-    const cartToken = existing?.cartToken || getCartToken();
-    const reservation = await reservationRequest('POST', {
-        cartToken,
-        variantId: item.variantId,
-        quantity: requestedQuantity,
+    return withCartMutation(async () => {
+        const items = readCart(); const existing = items.find(candidate => candidate.key === item.key);
+        const next = existing ? items.map(candidate => candidate.key === item.key ? { ...candidate, quantity: candidate.quantity + item.quantity } : candidate) : [...items, item];
+        const reserved = await reserveVariantRows(next, item.variantId); writeCart(reserved); return reserved;
     });
-    const totalAvailableToCart = requestedQuantity + reservation.saleableStock;
-    const reservedItem: MarketplaceCartItem = {
-        ...(existing ?? item),
-        quantity: requestedQuantity,
-        stock: Math.min(existing?.stock ?? item.stock ?? totalAvailableToCart, totalAvailableToCart),
-        cartToken,
-        reservationExpiresAt: reservation.expiresAt,
-    };
-    const next = existing
-        ? items.map(candidate => candidate.key === item.key ? reservedItem : candidate)
-        : [...items, reservedItem];
-    writeCart(next);
-    return next;
 }
 
 export async function updateCartItemQuantity(key: string, quantity: number) {
-    const items = readCart();
-    const item = items.find(candidate => candidate.key === key);
-    if (!item) return items;
-    const nextQuantity = Math.max(1, Math.min(item.stock ?? 99, quantity));
-    const cartToken = item.cartToken || getCartToken();
-    const reservation = await reservationRequest('POST', {
-        cartToken,
-        variantId: item.variantId,
-        quantity: nextQuantity,
+    return withCartMutation(async () => {
+        const items = readCart(); const item = items.find(candidate => candidate.key === key); if (!item) return items;
+        const nextQuantity = Math.max(1, Math.min(item.stock ?? 99, quantity));
+        const next = await reserveVariantRows(items.map(candidate => candidate.key === key ? { ...candidate, quantity: nextQuantity } : candidate), item.variantId);
+        writeCart(next); return next;
     });
-    const totalAvailableToCart = nextQuantity + reservation.saleableStock;
-    const next = items.map(candidate => candidate.key === key ? {
-        ...candidate,
-        quantity: nextQuantity,
-        stock: Math.min(candidate.stock ?? totalAvailableToCart, totalAvailableToCart),
-        cartToken,
-        reservationExpiresAt: reservation.expiresAt,
-    } : candidate);
-    writeCart(next);
-    return next;
 }
 
 export async function removeCartItem(key: string) {
-    const items = readCart();
-    const item = items.find(candidate => candidate.key === key);
-    if (!item) return items;
-    const next = items.filter(candidate => candidate.key !== key);
-    writeCart(next);
-    const cartToken = item.cartToken || getCartToken();
-    try {
-        await reservationRequest('DELETE', { cartToken, variantId: item.variantId });
-    } catch {
-        // The server expiry task is the fallback when an immediate release cannot be reached.
-    }
-    return next;
+    return withCartMutation(async () => {
+        const items = readCart(); const item = items.find(candidate => candidate.key === key); if (!item) return items;
+        const next = await reserveVariantRows(items.filter(candidate => candidate.key !== key), item.variantId);
+        writeCart(next); return next;
+    });
 }
 
-export async function synchronizeCartReservations(items = readCart()) {
-    if (!items.length) return items;
-    const cartToken = getCartToken();
-    const synchronized = await Promise.all(items.map(async item => {
-        const reservation = await reservationRequest('POST', {
-            cartToken,
-            variantId: item.variantId,
-            quantity: item.quantity,
-        });
-        const totalAvailableToCart = item.quantity + reservation.saleableStock;
-        return {
-            ...item,
-            cartToken,
-            reservationExpiresAt: reservation.expiresAt,
-            stock: Math.min(item.stock ?? totalAvailableToCart, totalAvailableToCart),
-        };
-    }));
-    writeCart(synchronized);
-    return synchronized;
+export async function synchronizeCartReservations() {
+    return withCartMutation(async () => {
+        const items = readCart();
+        let synchronized = items;
+        for (const item of groupCartItems(items)) synchronized = await reserveVariantRows(synchronized, item.variantId);
+        writeCart(synchronized); return synchronized;
+    });
 }
 
 export function cartQuantity(items = readCart()) {
-    return items.reduce((total, item) => total + item.quantity, 0);
+    return items.reduce((total, item) => {
+        const quantity = Number(item.quantity);
+        return total + (Number.isSafeInteger(quantity) && quantity > 0 ? quantity : 0);
+    }, 0);
 }
 
 export function writeBuyNowItem(item: MarketplaceCartItem) {
     if (typeof window === 'undefined') return;
-    sessionStorage.setItem(BUY_NOW_STORAGE_KEY, JSON.stringify(item));
+    sessionStorage.setItem(BUY_NOW_STORAGE_KEY, JSON.stringify({ ...item, cartToken: crypto.randomUUID() }));
 }
 
 export function readBuyNowItem(): MarketplaceCartItem | null {
     if (typeof window === 'undefined') return null;
     try {
         const value = JSON.parse(sessionStorage.getItem(BUY_NOW_STORAGE_KEY) ?? 'null') as unknown;
-        return isCartItem(value) ? value : null;
+        if (!isCartItem(value)) return null;
+        if (!value.cartToken) { value.cartToken = crypto.randomUUID(); sessionStorage.setItem(BUY_NOW_STORAGE_KEY, JSON.stringify(value)); }
+        return value;
     } catch {
         return null;
     }

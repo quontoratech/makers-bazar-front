@@ -12,6 +12,7 @@ export interface CheckoutConfirmationItem {
 }
 
 export interface CheckoutConfirmation {
+    guestCheckout?: boolean;
     id: string;
     code: string;
     state: string;

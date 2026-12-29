@@ -1,0 +1,6 @@
+{
+  "method": "OpenAI built-in imagegen",
+  "source": "/Users/macbook/.codex/generated_images/01a1026f-8180-7583-84b8-d1c21dda824c/exec-e6b8c071-3298-48b8-a5a7-706db77fb331.png",
+  "output": "public/events/lakeside-picnic.webp",
+  "prompt": "Use case: photorealistic-natural. Asset type: TMB Events landing page featured-event hero image. Create a crisp premium lifestyle photograph matching a warm inviting lakeside picnic: wicker picnic basket with curved handle slightly left of centre, red and ivory gingham blanket, striped cream and blush cushions at the left edge, two glasses of orange fruit drink, a white ceramic jug with small white daisies and yellow flowers on the right, croissants and strawberries on plates. The picnic is on green grass beside a peaceful blue lake, a small white sailboat on the water and softly blurred green hills beyond. Sunlit flowering branch enters upper left corner. Late afternoon natural sunlight, charming handmade lifestyle mood, warm blush and ivory tones, realistic sharp fabric and wicker detail, professional editorial photography. Landscape image around 3:2, edge to edge rectangle, no text, no labels, no button, no logos, no watermark. Keep main picnic subjects in lower two thirds with lake visible above. This will be cropped as the photo half of an event card; all interface elements are separate HTML."
+}

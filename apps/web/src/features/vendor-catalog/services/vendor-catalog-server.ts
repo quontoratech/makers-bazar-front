@@ -5,7 +5,7 @@ import { CatalogProduct, CatalogProductList } from '../types';
 export const catalogProductFields = `
     id createdAt updatedAt name slug description enabled status productType listingType
     categoryId categoryCode categoryName categoryBreadcrumb chatEnabled formTemplateKey schemaVersion fieldValues
-    vendorProfileId vendorName vendorSlug location metadata minPrice totalStock
+    vendorProfileId vendorName vendorSlug location metadata minPrice totalStock eventStartsAt eventEndsAt
     vendorAvailability {
         status isOpen acceptsPerishableOrders label reason timezone currentDate todayHours
         weeklyHours { dayOfWeek enabled opensAt closesAt }

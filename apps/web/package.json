@@ -7,7 +7,13 @@
     "build": "next build --webpack",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "verify:checkout-recovery": "bun ./src/scripts/verify-checkout-recovery.ts"
+    "verify:checkout-recovery": "bun ./src/scripts/verify-checkout-recovery.ts",
+    "verify:event-discovery": "bun ./src/scripts/verify-event-discovery.ts",
+    "verify:help-links": "bun ./src/scripts/verify-help-links.ts",
+    "verify:search-suggestions": "bun ./src/scripts/verify-search-suggestions.ts",
+    "verify:personalized-cart": "bun ./src/scripts/verify-personalized-cart.ts",
+    "verify:recently-viewed": "bun ./src/scripts/verify-recently-viewed.ts",
+    "verify:shopping-features": "bun ./src/scripts/verify-shopping-features.ts"
   },
   "dependencies": {
     "@marketplace/api-client": "file:../../packages/api-client",

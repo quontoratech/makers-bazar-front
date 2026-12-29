@@ -9,7 +9,7 @@ export async function onboardingAuth(admin = false) {
     if (
         !session ||
         !token ||
-        (admin ? session.role !== 'super-admin' : !['customer', 'vendor'].includes(session.role))
+        (admin ? session.role !== 'super-admin' : session.role !== 'customer')
     )
         return null;
     return { session, token };

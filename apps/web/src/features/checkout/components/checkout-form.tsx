@@ -1,5 +1,6 @@
 'use client';
 
+import { groupCartItems } from '@/features/cart/cart-quantities';
 import { ArrowLeft, Banknote, Coins, LoaderCircle, LockKeyhole, MessageSquareText, PackageOpen, ShieldCheck, TicketPercent, Truck, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -16,6 +17,8 @@ import { CheckoutConfirmation } from '../types';
 import { MarketplaceCustomerRewardWallet } from '@/features/reviews/types';
 import { MarketplaceListingQuote } from '@/features/chat/types';
 import { MarketplaceSubscriptionRenewal } from '@/features/bookings/types';
+import { PaymentInformation } from './payment-information';
+import { ShippingQuoteBreakdown } from '@/features/shipping/components/shipping-quote-breakdown';
 import { CheckoutProgress } from './checkout-progress';
 
 interface CheckoutFormProps {
@@ -38,7 +41,7 @@ interface CheckoutCouponQuote {
     currencyCode: string;
 }
 
-type CheckoutFieldName = 'fullName' | 'phoneNumber' | 'streetLine1' | 'city' | 'postalCode' | 'province';
+type CheckoutFieldName = 'emailAddress' | 'fullName' | 'phoneNumber' | 'streetLine1' | 'city' | 'postalCode' | 'province';
 type CheckoutFieldErrors = Partial<Record<CheckoutFieldName, string>>;
 
 const inputClass = 'mt-2 h-11 w-full rounded-md border border-[#ddcda9] bg-[#fffdf5] px-3 text-sm outline-none focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6]';
@@ -46,6 +49,8 @@ const textareaClass = 'mt-2 min-h-24 w-full resize-none rounded-md border border
 
 export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }: CheckoutFormProps) {
     const router = useRouter();
+    const [paymentAvailable, setPaymentAvailable] = useState(false);
+    const [shippingQuotedAt, setShippingQuotedAt] = useState('');
     const isQuoteCheckout = mode === 'quote';
     const isRenewalCheckout = Boolean(renewal);
     const returnTo = isQuoteCheckout && quoteId
@@ -55,6 +60,7 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
             : mode === 'buy-now' ? '/checkout?mode=buy-now' : '/checkout';
     const [items, setItems] = useState<MarketplaceCartItem[]>([]);
     const [ready, setReady] = useState(false);
+    const [guestCheckout, setGuestCheckout] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [message, setMessage] = useState('');
     const [confirmation, setConfirmation] = useState<CheckoutConfirmation | null>(null);
@@ -174,7 +180,7 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
             }
             const buyNow = mode === 'buy-now' ? readBuyNowItem() : null;
             try {
-                const nextItems = buyNow ? [buyNow] : await synchronizeCartReservations(readCart());
+                const nextItems = buyNow ? [buyNow] : await synchronizeCartReservations();
                 if (!cancelled) setItems(nextItems);
             } catch (error) {
                 if (!cancelled) {
@@ -189,6 +195,8 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
         return () => { cancelled = true; };
     }, [isQuoteCheckout, mode, quoteId, renewal]);
 
+    const guestEligible = !isQuoteCheckout && !isRenewalCheckout && items.length > 0 && items.every(item => ['PHYSICAL', 'PERISHABLE'].includes(item.type) && !item.bookingId && !item.renewalBookingId);
+    const canPlaceOrder = Boolean(customer) || (guestCheckout && guestEligible);
     const subtotal = useMemo(() => items.reduce((total, item) => total + item.price * item.quantity, 0), [items]);
     const redemptionSettings = rewardWallet?.redemptionSettings;
     const redemptionUnlocked = Boolean(redemptionSettings?.enabled
@@ -242,7 +250,8 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
             setQuoteLoading(false);
             return;
         }
-        if (!ready || !items.length || submitting || !deliveryAddressComplete) {
+        if (submitting) return;
+        if (!ready || !items.length || !deliveryAddressComplete) {
             setShippingQuote(null);
             setQuoteError('');
             setQuoteLoading(false);
@@ -250,13 +259,14 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
         }
         const controller = new AbortController();
         setQuoteLoading(true);
+        setShippingQuote(null);
         setQuoteError('');
         const timer = window.setTimeout(() => {
             fetch('/api/checkout/shipping-quote', {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({
-                    items: items.map(item => ({ variantId: item.variantId, quantity: item.quantity, bookingId: item.bookingId })),
+                    items: groupCartItems(items).map(item => ({ variantId: item.variantId, quantity: item.quantity, bookingId: item.bookingId })),
                     requiresShipping,
                     destination: { city, province, postalCode },
                 }),
@@ -265,10 +275,12 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
                 .then(async response => {
                     const result = await response.json() as MarketplaceShippingQuote & { message?: string };
                     if (!response.ok) throw new Error(result.message ?? 'Unable to calculate delivery');
+                    if (controller.signal.aborted) return;
                     setShippingQuote(result);
+                    setShippingQuotedAt(new Date().toISOString());
                 })
                 .catch(error => {
-                    if (error instanceof DOMException && error.name === 'AbortError') return;
+                    if (controller.signal.aborted || (error instanceof DOMException && error.name === 'AbortError')) return;
                     setShippingQuote(null);
                     setQuoteError(error instanceof Error ? error.message : 'Unable to calculate delivery');
                 })
@@ -284,15 +296,22 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
 
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (!customer) {
+        if (!canPlaceOrder) {
             router.push(`/login?returnTo=${encodeURIComponent(returnTo)}`);
             return;
         }
+        if (!paymentAvailable) { setMessage('Confirm an available payment method before placing the order.'); return; }
         const form = new FormData(event.currentTarget);
         const nextFieldErrors: CheckoutFieldErrors = {};
         const requireField = (name: CheckoutFieldName, label: string) => {
             if (!String(form.get(name) ?? '').trim()) nextFieldErrors[name] = `${label} is required`;
         };
+        if (!customer) {
+            const email = String(form.get('emailAddress') ?? '').trim();
+            if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) nextFieldErrors.emailAddress = 'Enter a valid email address';
+            const phone = String(form.get('phoneNumber') ?? '').replace(/[ ()-]/g, '');
+            if (phone && !/^\+?\d{7,15}$/.test(phone)) nextFieldErrors.phoneNumber = 'Enter a valid mobile number';
+        }
         requireField('fullName', 'Full name');
         requireField('phoneNumber', 'Mobile number');
         if (requiresShipping) {
@@ -318,9 +337,11 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({
-                    items: items.map(item => ({ variantId: item.variantId, quantity: item.quantity, bookingId: item.bookingId, renewalBookingId: item.renewalBookingId })),
+                    guestCheckout: !customer && guestCheckout,
+                    emailAddress: form.get('emailAddress'),
+                    items: items.map(item => ({ variantId: item.variantId, quantity: item.quantity, bookingId: item.bookingId, renewalBookingId: item.renewalBookingId, personalization: item.personalization })),
                     quoteId: isQuoteCheckout ? quoteId : undefined,
-                    cartToken: mode === 'cart' ? getCartToken() : undefined,
+                    cartToken: mode === 'cart' ? getCartToken() : mode === 'buy-now' ? items[0]?.cartToken : undefined,
                     requiresShipping,
                     customerNotes: noteVendors
                         .map(vendor => ({
@@ -376,7 +397,7 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
                 headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({
                     code,
-                    items: items.map(item => ({ variantId: item.variantId, quantity: item.quantity, unitPrice: item.price })),
+                    items: groupCartItems(items).map(item => ({ variantId: item.variantId, quantity: item.quantity, unitPrice: item.price })),
                 }),
             });
             const result = await response.json() as CheckoutCouponQuote & { message?: string };
@@ -408,26 +429,26 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
 
     return (
         <>
-        <form onSubmit={submit} noValidate>
+        <form method="post" onSubmit={submit} noValidate>
             <CheckoutProgress activeStep={2} />
             <Link href="/cart" className="inline-flex items-center gap-2 pt-4 text-xs font-medium text-[#706f65]"><ArrowLeft className="size-3.5" />Back to cart</Link>
             <div className="mt-8"><p className="eyebrow">Almost yours</p><h1 className="mt-3 text-5xl leading-none text-primary sm:text-6xl">{isQuoteCheckout ? 'Personalized quotation' : isRenewalCheckout ? 'Renew class subscription' : 'Secure Checkout'}</h1></div>
 
             {!customer ? (
-                <div className="mt-6 flex flex-col gap-4 rounded-md border border-[#e4c98a] bg-[#fff8e8] p-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-start gap-3"><LockKeyhole className="mt-0.5 size-5 shrink-0 text-[#8a5b00]" /><div><p className="text-sm font-bold">Customer sign-in required</p><p className="mt-1 text-xs leading-5 text-[#715f36]">Your basket stays saved while you sign in. Only verified customers can place orders.</p></div></div>
-                    <Link href={`/login?returnTo=${encodeURIComponent(returnTo)}`} className="inline-flex h-10 shrink-0 items-center justify-center rounded-md bg-[#255038] px-4 text-sm font-bold text-white">Sign in</Link>
+                <div className="mt-6 flex flex-col gap-4 rounded-xl border border-[#d6ddcc] bg-[#f7f8ef] p-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-start gap-3"><ShieldCheck className="mt-0.5 size-6 shrink-0 text-[#255038]" /><div><p className="text-sm font-bold text-[#263a32]">{guestEligible ? guestCheckout ? 'Checking out as a guest' : 'Your order, your choice' : 'Sign in to complete this purchase'}</p><p className="mt-1 max-w-lg text-xs leading-5 text-[#687770]">{guestEligible ? guestCheckout ? 'No account needed. Enter your contact and delivery details below.' : 'Continue without an account, or sign in to use your saved details, coupons and rewards.' : 'Digital downloads, services, tickets and bookings are linked to your customer account.'}</p></div></div>
+                    <div className="flex shrink-0 flex-wrap items-center gap-3">{guestEligible && !guestCheckout ? <button type="button" onClick={() => { setGuestCheckout(true); setMessage(''); document.querySelector<HTMLInputElement>('input[name="emailAddress"]')?.focus(); }} className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#255038] px-5 text-sm font-bold text-white hover:bg-[#326247]">Continue as guest</button> : null}<Link href={`/login?returnTo=${encodeURIComponent(returnTo)}`} className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#b9c9bd] px-5 text-sm font-bold text-[#255038]">Sign in</Link></div>
                 </div>
             ) : null}
 
             {renewal ? <div className="mt-5 rounded-md border border-[#b9cec5] bg-[#f4f8f6] p-4 text-sm text-[#40534b]"><p className="font-black">{renewal.className}</p><p className="mt-1">Next access: {new Date(renewal.nextStartsAt).toLocaleString('en-PK')} to {new Date(renewal.nextEndsAt).toLocaleString('en-PK')}</p><p className="mt-1 text-xs">Payment deadline: {new Date(renewal.graceEndsAt).toLocaleString('en-PK')}</p></div> : null}
 
             <div className="mt-9 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
-                <div className="flex flex-col gap-6">
+                <div className="flex min-w-0 flex-col gap-6">
                     <section className="rounded-xl border border-[#dfd1ae] bg-[#fffdf7] p-6">
                         <h2 className="flex items-center gap-3 text-2xl text-primary"><span className="grid size-7 place-items-center rounded-full bg-primary font-sans text-xs font-bold text-white">1</span>Contact</h2>
                         <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                            <label className="text-xs font-medium text-[#6f6b61] sm:col-span-2">Email address <span className="text-[#9b3f22]">*</span><input value={customer?.emailAddress ?? ''} readOnly placeholder="you@example.com" className={inputClass} /></label>
+                            <label className="text-xs font-medium text-[#6f6b61] sm:col-span-2">Email address <span className="text-[#9b3f22]">*</span><input name="emailAddress" type="email" required defaultValue={customer?.emailAddress} readOnly={Boolean(customer)} maxLength={254} autoComplete="email" onChange={() => clearFieldError('emailAddress')} placeholder="you@example.com" aria-invalid={Boolean(fieldErrors.emailAddress)} aria-describedby={fieldErrors.emailAddress ? 'emailAddress-error' : undefined} className={fieldClass('emailAddress')} />{fieldErrors.emailAddress ? <span id="emailAddress-error" className="mt-1.5 block text-xs font-semibold text-[#b23a2b]" role="alert">{fieldErrors.emailAddress}</span> : null}</label>
                             <label className="text-xs font-medium text-[#6f6b61]">Full name <span className="text-[#9b3f22]">*</span><input required name="fullName" defaultValue={customer?.displayName} onChange={() => clearFieldError('fullName')} autoComplete="name" aria-invalid={Boolean(fieldErrors.fullName)} aria-describedby={fieldErrors.fullName ? 'fullName-error' : undefined} className={fieldClass('fullName')} />{fieldErrors.fullName ? <span id="fullName-error" className="mt-1.5 block text-xs font-semibold text-[#b23a2b]" role="alert">{fieldErrors.fullName}</span> : null}</label>
                             <label className="text-xs font-medium text-[#6f6b61]">Mobile number <span className="text-[#9b3f22]">*</span><input required name="phoneNumber" type="tel" onChange={() => clearFieldError('phoneNumber')} autoComplete="tel" placeholder="+92 300 1234567" aria-invalid={Boolean(fieldErrors.phoneNumber)} aria-describedby={fieldErrors.phoneNumber ? 'phoneNumber-error' : undefined} className={fieldClass('phoneNumber')} />{fieldErrors.phoneNumber ? <span id="phoneNumber-error" className="mt-1.5 block text-xs font-semibold text-[#b23a2b]" role="alert">{fieldErrors.phoneNumber}</span> : null}</label>
                         </div>
@@ -447,7 +468,7 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
 
                     {requiresShipping ? <section className="rounded-xl border border-[#dfd1ae] bg-[#fffdf7] p-6">
                         <h2 className="flex items-center gap-3 text-2xl text-primary"><span className="grid size-7 place-items-center rounded-full bg-primary font-sans text-xs font-bold text-white">3</span>Delivery method</h2>
-                        <div className="mt-6 flex items-center gap-4 rounded-lg border border-[#8ea99b] bg-[#fffdf5] p-4"><span className="size-3 rounded-full border-4 border-white bg-primary ring-1 ring-primary" /><Truck className="size-5 text-[#8c3a18]" /><div className="flex-1"><p className="text-sm font-bold text-primary">Standard delivery</p><p className="mt-1 text-xs text-[#746f64]">Delivery timing is calculated for each maker</p></div><span className="text-sm font-semibold text-primary">{quoteLoading ? 'Calculating' : shippingQuote ? shippingQuote.total === 0 ? 'Free' : formatMoney(shippingQuote.total / 100) : 'Complete address'}</span></div>
+                        <div className="mt-6 flex flex-wrap items-center gap-3 rounded-lg border border-[#8ea99b] bg-[#fffdf5] p-4"><span className="size-3 rounded-full border-4 border-white bg-primary ring-1 ring-primary" /><Truck className="size-5 shrink-0 text-[#8c3a18]" /><div className="min-w-0 flex-1"><p className="text-sm font-bold text-primary">Standard delivery</p><p className="mt-1 text-xs text-[#746f64]">Delivery timing is calculated for each maker</p></div><span className="w-full text-sm font-semibold text-primary sm:w-auto">{quoteLoading ? 'Calculating' : shippingQuote ? shippingQuote.total === 0 ? 'Free' : formatMoney(shippingQuote.total / 100) : 'Complete address'}</span></div>
                     </section> : null}
 
                     <section className="order-5 rounded-xl border border-[#dfd1ae] bg-[#fffdf7] p-6">
@@ -458,6 +479,7 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
                                 <p className="mt-1 text-xs leading-5 text-[#687770]">Share product instructions, customization details, or delivery handling notes for the shop.</p>
                             </div>
                         </div>
+                        {items.some(item => item.personalization) ? <div className="mt-4 space-y-3 rounded-lg border border-primary/15 bg-secondary/30 p-4"><p className="text-sm font-semibold text-primary">Your personalization</p>{items.filter(item => item.personalization).map(item => <p key={item.key} className="whitespace-pre-wrap break-words text-sm leading-6"><strong>{item.name} · {item.variantName} · Qty {item.quantity}</strong><br />{item.personalizationLabel || 'Personalization'}: {item.personalization}</p>)}<p className="text-xs text-muted-foreground">These instructions will be shared with each maker with your order.</p></div> : null}
                         {noteVendors.length > 1 ? (
                             <label className="mt-5 block text-sm font-bold text-[#40534b]">
                                 Select vendor
@@ -502,28 +524,30 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
 
                     <section className="order-4 rounded-xl border border-[#dfd1ae] bg-[#fffdf7] p-6">
                         <h2 className="flex items-center gap-3 text-2xl text-primary"><span className="grid size-7 place-items-center rounded-full bg-primary font-sans text-xs font-bold text-white">4</span>Payment</h2>
-                        <div className="mt-5 flex items-start gap-3 rounded-lg border border-[#dfd1ae] bg-[#f8efd9] p-4">
-                            <Banknote className="mt-0.5 size-5 shrink-0 text-[#255038]" />
-                            <div><p className="text-sm font-bold">Place your order</p><p className="mt-1 text-xs leading-5 text-[#687770]">{isQuoteCheckout ? 'Your order uses the amount agreed with your vendor. Company payment confirmation is required before it is marked paid.' : 'Place your order now. It will be marked paid after the company confirms receipt of your payment.'}</p></div>
-                        </div>
+                        <PaymentInformation onAvailabilityChange={setPaymentAvailable} />
+                        {isQuoteCheckout ? <p className="mt-3 text-xs leading-5 text-[#687770]">Your order uses the amount agreed with your vendor. Payment is confirmed separately by the marketplace.</p> : null}
+                        {!customer && !isQuoteCheckout && !isRenewalCheckout ? <div className="mt-4 flex items-start gap-3 border-t border-[#e1e7e4] pt-4">
+                            <TicketPercent aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
+                            <div><p className="text-sm font-bold">Promo code or discount coupon</p><p className="mt-1 text-xs leading-5 text-[#687770]">Sign in to apply your code and use account offers. Your basket stays saved.</p><Link href={`/login?returnTo=${encodeURIComponent(returnTo)}`} className="mt-2 inline-flex min-h-10 items-center text-sm font-bold text-primary underline underline-offset-4">Sign in to apply a code</Link></div>
+                        </div> : null}
                         {customer && !isQuoteCheckout && !isRenewalCheckout ? (
                             <div className="mt-4 border-t border-[#e1e7e4] pt-4">
                                 <div className="flex items-start gap-3">
                                     <TicketPercent className="mt-0.5 size-5 shrink-0 text-[#255038]" />
                                     <div className="min-w-0 flex-1">
-                                        <p className="text-sm font-bold">Coupon</p>
+                                        <label htmlFor="checkout-coupon" className="text-sm font-bold">Promo code or discount coupon</label>
                                         {couponQuote ? (
-                                            <div className="mt-3 flex items-center justify-between gap-3 rounded-md border border-[#b9dcca] bg-[#edf7f2] px-3 py-3">
-                                                <div className="min-w-0"><p className="font-black text-[#246148]">{couponQuote.code}</p><p className="mt-1 truncate text-xs text-[#526f63]">{couponQuote.name} saves {formatMoney(couponQuote.amount)}</p></div>
+                                            <div role="status" className="mt-3 flex items-center justify-between gap-3 rounded-md border border-[#b9dcca] bg-[#edf7f2] px-3 py-3">
+                                                <div className="min-w-0"><p className="break-all font-black text-[#246148]">{couponQuote.code}</p><p className="mt-1 text-xs leading-5 text-[#526f63]">{couponQuote.name} saves {formatMoney(couponQuote.amount)}</p></div>
                                                 <button type="button" onClick={removeCoupon} className="grid size-9 shrink-0 place-items-center border-l border-[#cce3d8] text-[#43675a]" title="Remove coupon" aria-label="Remove coupon"><X className="size-4" /></button>
                                             </div>
                                         ) : (
                                             <div className="mt-3 flex gap-2">
-                                                <input value={couponInput} onChange={event => setCouponInput(event.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 40))} placeholder="Enter coupon code" className="h-11 min-w-0 flex-1 rounded-md border border-[#cdd8d3] bg-white px-3 text-sm uppercase outline-none focus:border-[#255038] focus:ring-2 focus:ring-[#dcece6]" />
+                                                <input id="checkout-coupon" name="couponCode" autoComplete="off" aria-describedby={couponError ? "coupon-error" : undefined} aria-invalid={Boolean(couponError)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); if (!couponLoading && couponInput.trim()) void applyCoupon(); } }} value={couponInput} onChange={event => setCouponInput(event.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 40))} placeholder="Enter promo or coupon code" className="h-11 min-w-0 flex-1 rounded-md border border-[#cdd8d3] bg-white px-3 text-sm uppercase outline-none focus:border-[#255038] focus:ring-2 focus:ring-[#dcece6]" />
                                                 <Button type="button" variant="secondary" className="h-11 shrink-0" disabled={couponLoading || !couponInput.trim()} onClick={applyCoupon}>{couponLoading ? <LoaderCircle className="size-4 animate-spin" /> : <TicketPercent className="size-4" />}Apply</Button>
                                             </div>
                                         )}
-                                        {couponError ? <p className="mt-2 text-xs font-semibold text-[#8c3a18]">{couponError}</p> : null}
+                                        {couponError ? <p id="coupon-error" role="alert" className="mt-2 text-xs font-semibold text-[#8c3a18]">{couponError}</p> : null}
                                     </div>
                                 </div>
                             </div>
@@ -552,7 +576,7 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
                     </section>
                 </div>
 
-                <aside className="h-fit rounded-xl border border-[#dfd1ae] bg-[#fffdf7] p-7 shadow-[0_12px_32px_rgba(75,57,26,0.08)] lg:sticky lg:top-36">
+                <aside className="min-w-0 h-fit rounded-xl border border-[#dfd1ae] bg-[#fffdf7] p-7 shadow-[0_12px_32px_rgba(75,57,26,0.08)] lg:sticky lg:top-36">
                     <h2 className="text-2xl text-primary">Your order</h2>
                     <div className="mt-4 divide-y divide-[#e1e7e4]">
                         {items.map(item => <div key={item.key} className="flex items-center gap-3 py-3 text-sm">{item.image ? <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-[#f2ead8]"><Image src={item.image} alt="" fill unoptimized={/^https?:\/\//i.test(item.image)} className="object-cover" sizes="56px" /><span className="absolute right-0 top-0 grid size-5 place-items-center rounded-full bg-primary text-[9px] font-bold text-white">{item.quantity}</span></div> : null}<div className="min-w-0 flex-1"><p className="truncate font-bold text-primary">{item.name}</p><p className="mt-1 text-xs text-[#687770]">{item.vendor}</p></div><span className="shrink-0 text-xs font-semibold text-primary">{formatMoney(item.price * item.quantity)}</span></div>)}
@@ -564,20 +588,10 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
                         {rewardCoins > 0 ? <div className="flex justify-between gap-3 text-[#246148]"><dt>Reward coins ({rewardCoins})</dt><dd className="font-bold">-{formatMoney(rewardDiscount)}</dd></div> : null}
                         {shippingQuote ? <div className="flex justify-between gap-3 border-t border-[#d8e1dd] pt-3"><dt className="font-bold">You pay</dt><dd className="font-black">{formatMoney(customerPayable)}</dd></div> : null}
                     </dl>
-                    {shippingQuote?.items.length ? (
-                        <div className="mt-4 divide-y divide-[#e2e8e5] border-y border-[#d8e1dd]">
-                            {shippingQuote.items.map(item => (
-                                <div key={`${item.vendorId}-${item.profileId}`} className="flex items-start gap-3 py-3 text-xs">
-                                    <Truck className="mt-0.5 size-4 shrink-0 text-[#255038]" />
-                                    <div className="min-w-0 flex-1"><p className="font-bold text-[#40534b]">{item.vendorName} | {item.profileName}</p>{item.productNames.length ? <p className="mt-1 truncate text-[#718079]">{item.productNames.join(', ')}</p> : null}<p className="mt-1 text-[#687770]">{item.ruleName} | {item.processingDays} processing + {item.minDeliveryDays}-{item.maxDeliveryDays} delivery days</p></div>
-                                    <span className="shrink-0 font-bold text-[#263830]">{item.rate === 0 ? 'Free' : formatMoney(item.rate / 100)}</span>
-                                </div>
-                            ))}
-                        </div>
-                    ) : null}
+                    {shippingQuote?.items.length ? <ShippingQuoteBreakdown quote={shippingQuote} asOf={shippingQuotedAt} /> : null}
                     {quoteError ? <p className="mt-3 text-xs font-semibold leading-5 text-[#8c3a18]">{quoteError}</p> : null}
                     {message ? <div className="mt-4 rounded-md bg-[#fff0ed] p-3 text-sm font-semibold text-[#8c3a18]" role="alert">{message}</div> : null}
-                    {customer ? <Button type="submit" className="mt-6 h-12 w-full rounded-md" disabled={submitting || quoteLoading || walletLoading || couponLoading || Boolean(quoteError)}>{submitting ? <LoaderCircle className="size-4 animate-spin" /> : <LockKeyhole className="size-4" />}{submitting ? 'Placing order' : 'Place order'}</Button> : null}
+                    {canPlaceOrder ? <Button type="submit" className="mt-6 h-12 w-full rounded-md" disabled={submitting || quoteLoading || walletLoading || couponLoading || !paymentAvailable || Boolean(quoteError)}>{submitting ? <LoaderCircle className="size-4 animate-spin" /> : <LockKeyhole className="size-4" />}{submitting ? 'Placing order' : 'Place order'}</Button> : null}
                     <p className="mt-4 text-xs leading-5 text-[#687770]">{isQuoteCheckout ? 'The quoted amount is locked to this vendor conversation and can only be used by your customer account.' : isRenewalCheckout ? 'Your class subscription extends after the company confirms payment for this renewal.' : 'Final prices, stock, vendor delivery charges, and product availability are recalculated when you place the order.'}</p>
                 </aside>
             </div>
@@ -586,7 +600,7 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
             <CheckoutConfirmationModal
                 confirmation={confirmation}
                 onContinueShopping={() => router.push('/shop')}
-                onTrackOrder={() => router.push(`/dashboard/customer/orders?placed=${encodeURIComponent(confirmation.code)}`)}
+                onTrackOrder={() => router.push(`/track-order?code=${encodeURIComponent(confirmation.code)}`)}
             />
         ) : null}
         </>

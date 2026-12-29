@@ -10,7 +10,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     try {
         return NextResponse.json(await updateWishlist(auth.authToken, auth.session.channelToken, { id, ...input }));
     } catch (error) {
-        return NextResponse.json({ message: error instanceof Error ? error.message : 'Unable to update saved list' }, { status: 400 });
+        return NextResponse.json({ message: error instanceof Error ? error.message : 'Unable to update wishlist' }, { status: 400 });
     }
 }
 
@@ -20,6 +20,6 @@ export async function DELETE(_: NextRequest, { params }: { params: Promise<{ id:
     try {
         return NextResponse.json(await deleteWishlist(auth.authToken, auth.session.channelToken, id));
     } catch (error) {
-        return NextResponse.json({ message: error instanceof Error ? error.message : 'Unable to delete saved list' }, { status: 400 });
+        return NextResponse.json({ message: error instanceof Error ? error.message : 'Unable to delete wishlist' }, { status: 400 });
     }
 }

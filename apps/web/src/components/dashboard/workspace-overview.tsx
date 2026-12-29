@@ -93,7 +93,7 @@ export function WorkspaceOverview({ definition, session }: { definition: Workspa
                 </Panel> : null}
             </div> : null}
 
-            {!hasOverviewData ? <section className="mt-7 grid min-h-72 place-items-center border-y border-[#dbe3df] px-5 py-12 text-center"><div><Database className="mx-auto size-10 text-[#8a9b94]" /><h2 className="mt-4 font-bold">No live summary data yet</h2><p className="mt-2 max-w-md text-sm leading-6 text-[#687770]">Use the navigation to open role applications, orders, and other connected admin modules.</p></div></section> : null}
+            {!hasOverviewData ? <section className="mt-7 grid min-h-72 place-items-center border-y border-[#dbe3df] px-5 py-12 text-center"><div><Database className="mx-auto size-10 text-[#8a9b94]" /><h2 className="mt-4 font-bold">No live summary data yet</h2><p className="mt-2 max-w-md text-sm leading-6 text-[#687770]">Use the navigation to open vendor applications, orders, and other connected admin modules.</p></div></section> : null}
         </main>
     );
 }

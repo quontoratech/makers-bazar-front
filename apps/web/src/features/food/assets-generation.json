@@ -1,0 +1,37 @@
+{
+  "generator": "Built-in image_gen tool",
+  "purpose": "Food landing page promotional artwork and higher resolution demo product images.",
+  "format": "WebP, quality 90\u201392; source atlases split into individual assets without enlargement.",
+  "prompt_set": [
+    {
+      "outputs": [
+        "public/food/food-maker.webp"
+      ],
+      "prompt": "Use case: photorealistic-natural. Asset type: high resolution lifestyle photograph for a premium Pakistani home food marketplace website. Create one exceptionally crisp photograph, landscape 3:2. A smiling South Asian Pakistani woman in her early thirties with dark hair tied back, wearing an ivory blouse and light beige apron, attentively placing fresh strawberries on a small cream frosted cake in a warmly lit home kitchen. She occupies the center-left, cake in the foreground, rustic wooden counter, softly blurred open shelving with glass jars and a few leafy herbs behind. Natural warm daylight, realistic skin and hands, precise cake and berry texture, editorial food photography. Warm pale beige, caramel and cream palette, gently diffused sunlight. No text, no letters, no watermark, no logos. This is decorative editorial artwork, not a portrait of an existing vendor."
+    },
+    {
+      "outputs": [
+        "public/food/products/cake.webp",
+        "public/food/products/macarons.webp",
+        "public/food/products/biryani.webp",
+        "public/food/products/samosas.webp"
+      ],
+      "prompt": "Use case: product-mockup. Asset type: one high resolution food photography contact sheet for a demo marketplace. Create a single 2048 by 2048 image arranged as a precisely equal two by two grid, each quadrant a separate full-bleed crisp food photo, with no gutters, no borders, no text, no writing, no watermark. Top left: appetizing slice of rich dark chocolate layered cake on ivory plate with two raspberries, cocoa frosting, rustic warm kitchen backdrop. Top right: open cream paper box holding exactly six colorful macarons in pink, lemon yellow and beige, slightly overhead three-quarter angle. Bottom left: bowl of Pakistani chicken biryani with golden basmati rice, chicken pieces, mint and fried onions, warm cream table. Bottom right: a plate of golden triangular chicken samosas with mint and tomato dips, warm cream table. Every food arrangement must be centered inside its own quadrant with sufficient margin for a wide horizontal crop, sharp realistic detailed texture, commercial food photography, warm natural light, subtle depth of field, peach and cream styling matching a premium homegrown Pakistani food website. No UI elements, ratings, prices or badges. Keep each scene entirely inside its own quadrant."
+    },
+    {
+      "outputs": [
+        "public/food/discover/meals.webp",
+        "public/food/discover/freezer.webp",
+        "public/food/discover/pantry.webp",
+        "public/food/discover/gifting.webp"
+      ],
+      "prompt": "Use case: product-mockup. Asset type: one high resolution promotional food photography contact sheet for a marketplace. A single square image 2048 by 2048 arranged in exact equal 2 by 2 quadrants with no gutters and no borders. Each quadrant has a softly lit pale peach ivory backdrop, no text or logos anywhere. Top left: close three quarter view of a rustic bowl of Pakistani chicken biryani, fluffy golden rice with herbs. Top right: four golden breadcrumb coated frozen ready-to-cook rolls on a frosty pale ceramic plate, delicate rosemary and a few ice crystals, appetizing and natural. Bottom left: glass jar of deep red strawberry preserve with gingham fabric on lid tied with natural twine and two fresh strawberries at its base. Bottom right: cream kraft gift box with wide deep red satin ribbon tied into a generous bow, small pale pink wrapping detail behind it. Objects fill the left two thirds of each quadrant; keep the rest as warm creamy negative space. Premium realistic editorial product photography, tack sharp subject details, soft contact shadows, no illustration, no UI, no lettering. Keep each scene entirely within its own quadrant."
+    },
+    {
+      "outputs": [
+        "public/food/categories/*.webp"
+      ],
+      "prompt": "Use case: product-mockup. Asset type: high resolution food category photo atlas. A single landscape image 3072 by 1536, exact four columns and two rows of equal rectangular cells, no gutters, no borders, no text, no logos. Each cell shows one centered food still life on the same soft pale cream peach studio backdrop, warm natural soft shadows, sharp realistic commercial food photography. First row left to right: 1 a slice of layered sponge cake topped with berries on a white plate, 2 two golden samosas and small chutney dishes, 3 a white bowl of chicken biryani with herbs, 4 a stack of three rich chocolate brownies. Second row left to right: 1 a plate of pale folded ready-to-cook dumplings, 2 a glass strawberry jam jar with a simple cream cloth lid and strawberries, 3 a tall glass of iced milk tea with visible ice, 4 a cream food gift box with a deep red ribbon bow. Food centered in each own cell with generous margins, all objects fully contained, exceptionally crisp details. No captions, no lettering, no UI. These are decorative category photos."
+    }
+  ]
+}

@@ -3,9 +3,10 @@ import { BadgeCheck, ClipboardList, KeyRound, MailCheck } from 'lucide-react';
 import { notFound, redirect } from 'next/navigation';
 
 import { StorefrontShell } from '@/components/storefront/storefront-shell';
+import { getMarketplaceSession } from '@/lib/auth/server-session';
 import { RoleApplicationForm } from '@/features/applications/components/role-application-form';
 import { ApplicationStatusPanel } from '@/features/applications/components/application-status-panel';
-import { VendorOnboardingWizard } from '@/features/vendor-onboarding/components/vendor-onboarding-wizard';
+import { VendorInterestPage } from '@/features/applications/components/vendor-interest-page';
 
 const roles: Record<string, { role: ApplicationRole; title: string; description: string }> = {
     vendor: {
@@ -32,7 +33,11 @@ export default async function RoleApplicationPage({ params }: { params: Promise<
     if (roleParam === 'organizer') redirect('/apply/vendor');
     const definition = roles[roleParam];
     if (!definition) notFound();
-    if (definition.role === 'VENDOR') return <StorefrontShell><VendorOnboardingWizard /></StorefrontShell>;
+    if (definition.role === 'VENDOR') {
+        const session = await getMarketplaceSession();
+        if (session?.role === 'vendor') redirect('/dashboard/vendor');
+        return <StorefrontShell><VendorInterestPage /></StorefrontShell>;
+    }
     return (
         <StorefrontShell>
             <section className="bg-[#255038] px-5 py-12 text-white sm:px-8 sm:py-16">

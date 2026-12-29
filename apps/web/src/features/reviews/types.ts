@@ -1,4 +1,4 @@
-export type MarketplaceReviewTargetType = 'PRODUCT' | 'VENDOR' | 'SERVICE' | 'WORKSHOP' | 'DELIVERY';
+export type MarketplaceReviewTargetType = 'PRODUCT' | 'VENDOR' | 'SERVICE' | 'WORKSHOP' | 'DELIVERY' | 'WEBSITE';
 
 export interface MarketplaceReviewMedia {
     id: string;

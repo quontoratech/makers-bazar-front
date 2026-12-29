@@ -1,0 +1,17 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { StorefrontShell } from '@/components/storefront/storefront-shell';
+import { TestimonialCard } from '@/features/reviews/components/testimonial-card';
+import { WebsiteReviewForm } from '@/features/reviews/components/website-review-form';
+import { getMarketplaceReviews } from '@/features/reviews/services/marketplace-reviews.server';
+import { getMarketplaceSession } from '@/lib/auth/server-session';
+
+export const metadata: Metadata = { title: 'Community testimonials | The Makers Bazar', description: 'Read website and event experiences shared by the Makers Bazar community.' };
+const PAGE_SIZE = 12;
+export default async function ReviewsPage({ searchParams }: { searchParams: Promise<{ type?: string; page?: string }> }) {
+    const params = await searchParams;
+    const type = params.type === 'events' ? 'events' : 'website';
+    const page = Math.max(1, Math.min(10000, Math.floor(Number(params.page) || 1)));
+    const [reviews, session] = await Promise.all([getMarketplaceReviews({ targetType: type === 'events' ? 'EVENT' : 'WEBSITE' }, PAGE_SIZE, (page - 1) * PAGE_SIZE), getMarketplaceSession()]);
+    return <StorefrontShell><section className="mx-auto max-w-[1350px] px-6 py-10 md:px-12 md:py-14"><p className="eyebrow">Testimonials</p><h1 className="mt-3 text-5xl text-primary md:text-6xl">You Made Our Day</h1><p className="mt-4 max-w-2xl text-muted-foreground">Website and event experiences from our community.</p><nav aria-label="Review types" className="mt-7 flex gap-3">{[['website', 'Website reviews'], ['events', 'Event reviews']].map(([value, label]) => <Link key={value} href={`/reviews?type=${value}`} aria-current={type === value ? 'page' : undefined} className={`rounded-full border px-5 py-2.5 text-sm font-semibold ${type === value ? 'border-primary bg-primary text-ivory' : 'border-border text-primary'}`}>{label}</Link>)}</nav><p className="mt-6 text-sm text-muted-foreground">{reviews.totalItems} review{reviews.totalItems === 1 ? '' : 's'}</p>{reviews.items.length ? <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{reviews.items.map(review => <TestimonialCard key={review.id} review={review} />)}</div> : <p className="mt-5 rounded-2xl border border-border bg-card p-7 text-sm text-muted-foreground">No {type === 'events' ? 'event' : 'website'} reviews have been published yet.</p>}<nav className="mt-6 flex gap-4" aria-label="Review pages">{page > 1 ? <Link href={`/reviews?type=${type}&page=${page - 1}`} className="font-semibold text-primary underline">Previous</Link> : null}{page * PAGE_SIZE < reviews.totalItems ? <Link href={`/reviews?type=${type}&page=${page + 1}`} className="font-semibold text-primary underline">Next</Link> : null}</nav><div id="write-review" className="mt-12 scroll-mt-40 rounded-2xl border border-border bg-card p-6 md:p-8"><h2 className="text-3xl text-primary">Share your website experience</h2><p className="mt-2 text-sm text-muted-foreground">One website review per customer; saving again updates your review. Event attendees can review their event from their order in their customer account.</p>{session?.role === 'customer' ? <WebsiteReviewForm /> : <Link href="/login?returnTo=%2Freviews%23write-review" className="mt-5 inline-block rounded-full bg-primary px-6 py-3 text-sm font-semibold text-ivory">Sign in to review</Link>}</div></section></StorefrontShell>;
+}

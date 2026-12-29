@@ -136,7 +136,7 @@ export function VendorProductPreview({ productId, workspace = 'products' }: { pr
                         <nav className="mb-5 flex min-w-0 items-center gap-2 overflow-hidden text-xs text-[#718079]"><span>Shop</span><span>/</span><span>{product.categoryName}</span><span>/</span><strong className="truncate text-[#33473e]">{product.name}</strong></nav>
                         <div className={cn('grid gap-8', viewport === 'desktop' && 'grid-cols-[minmax(0,1fr)_minmax(340px,420px)] gap-10')}>
                             <ProductVariantImageProvider>
-                                <ProductMediaGallery images={images} productName={product.name} unoptimized={images.some(image => /^https?:\/\//i.test(image))} layout={viewport} />
+                                <ProductMediaGallery images={images} videoUrl={product.metadata.stylingVideoUrl} productName={product.name} unoptimized={images.some(image => /^https?:\/\//i.test(image))} layout={viewport} />
                                 <ProductPurchasePanel
                                     productId={product.id}
                                     slug={product.slug}
@@ -158,7 +158,11 @@ export function VendorProductPreview({ productId, workspace = 'products' }: { pr
                                     basePrice={product.minPrice / 100}
                                     baseCompareAtPrice={primaryVariant?.compareAtPrice ? primaryVariant.compareAtPrice / 100 : undefined}
                                     totalStock={product.totalStock}
+                                    sizeGuide={product.metadata.sizeGuide}
+                                    personalization={product.metadata.personalization}
                                     variants={product.variants}
+                                    deliveryMinDays={product.deliveryMinDays}
+                                    deliveryMaxDays={product.deliveryMaxDays}
                                     deliveryInformation={product.metadata.deliveryInformation}
                                     returnPolicy={product.metadata.returnPolicy}
                                     vendorAvailability={product.vendorAvailability}

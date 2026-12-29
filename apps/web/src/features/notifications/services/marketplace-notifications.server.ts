@@ -499,7 +499,7 @@ function wishlistNotifications(wishlists: MarketplaceWishlist[]) {
             type: 'WISHLIST' as const,
             tone: 'info' as const,
             title: 'Wishlist update',
-            body: `${list.name} has ${list.itemCount} saved item${list.itemCount === 1 ? '' : 's'}.`,
+            body: `${list.name} has ${list.itemCount} wishlist item${list.itemCount === 1 ? '' : 's'}.`,
             href: '/dashboard/customer/wishlists',
             createdAt: safeDate(list.updatedAt),
             unread: false,

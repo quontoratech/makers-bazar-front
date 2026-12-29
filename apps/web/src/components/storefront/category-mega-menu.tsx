@@ -1,8 +1,11 @@
 'use client';
 
-import { ArrowRight, ChevronRight, Grid3X3 } from 'lucide-react';
+import { atlasByRoot } from '@/features/catalog/category-artwork';
+import { shopperCategoryLabel, shopperCategoryDescription } from '@/features/catalog/category-labels';
+import { ArrowRight, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { shoppingMenuCategories } from './storefront-navigation';
 
 import type { MarketplaceCategoryMenuNode } from '@/features/catalog/services/marketplace-products.service';
 
@@ -43,7 +46,8 @@ function fallbackNode(name: string, parentCode?: string): MarketplaceCategoryMen
         id: `fallback-${code}`,
         code,
         slug: ownSlug,
-        name,
+        name: shopperCategoryLabel(name),
+        description: shopperCategoryDescription(name),
         parentId: parentCode ? `fallback-${parentCode}` : null,
         children: (fallbackChildren[name] ?? []).map(child => fallbackNode(child, code)),
     };
@@ -51,31 +55,7 @@ function fallbackNode(name: string, parentCode?: string): MarketplaceCategoryMen
 
 export const fallbackMegaMenuCategories = Object.keys(fallbackChildren).map(name => fallbackNode(name));
 
-const atlasByRoot: Record<string, { src: string; offset: number }> = {
-    'jewelry-and-accessories': { src: '/category-atlases/accessories.jpg', offset: 0 },
-    'bags-and-purses': { src: '/category-atlases/accessories.jpg', offset: 8 },
-    'clothing-and-shoes': { src: '/category-atlases/fashion.jpg', offset: 0 },
-    vintage: { src: '/category-atlases/art.jpg', offset: 48 },
-    'home-and-living': { src: '/category-atlases/home.jpg', offset: 0 },
-    'wedding-and-party': { src: '/category-atlases/home.jpg', offset: 16 },
-    'pet-supplies': { src: '/category-atlases/home.jpg', offset: 30 },
-    baby: { src: '/category-atlases/home.jpg', offset: 20 },
-    'gifts-and-hampers': { src: '/category-atlases/home.jpg', offset: 24 },
-    'plants-and-gardening': { src: '/category-atlases/home.jpg', offset: 26 },
-    'food-and-beverages': { src: '/category-atlases/food-beauty.jpg', offset: 0 },
-    'beauty-and-personal-care': { src: '/category-atlases/food-beauty.jpg', offset: 24 },
-    wellness: { src: '/category-atlases/food-beauty.jpg', offset: 35 },
-    'art-and-collectibles': { src: '/category-atlases/art.jpg', offset: 0 },
-    'craft-supplies-and-tools': { src: '/category-atlases/art.jpg', offset: 17 },
-    'toys-and-entertainment': { src: '/category-atlases/art.jpg', offset: 28 },
-    'books-stationery-and-party-supplies': { src: '/category-atlases/art.jpg', offset: 39 },
-    'digital-products': { src: '/category-atlases/art.jpg', offset: 43 },
-    services: { src: '/category-atlases/services.jpg', offset: 0 },
-    workshops: { src: '/category-atlases/services.jpg', offset: 16 },
-    experiences: { src: '/category-atlases/services.jpg', offset: 24 },
-    events: { src: '/category-atlases/services.jpg', offset: 32 },
-    'electronics-and-accessories': { src: '/category-atlases/services.jpg', offset: 42 },
-};
+
 
 const atlasCellsByRoot: Record<string, number[]> = {
     'jewelry-and-accessories': [0, 1, 2, 3, 40, 60, 16, 20, 21, 22, 23, 19, 17, 7, 27, 6, 4, 5, 15, 25, 18, 56],
@@ -105,27 +85,27 @@ function allDescendants(category: MarketplaceCategoryMenuNode): MarketplaceCateg
 
 function CategoryTile({ category, image, onNavigate }: { category: MarketplaceCategoryMenuNode; image: { src: string; cell: number }; onNavigate: () => void }) {
     return <Link href={categoryHref(category)} onClick={onNavigate} className="group/tile min-w-0 text-center text-primary">
-        <span className="relative mx-auto block size-[4.7rem] overflow-hidden rounded-full border border-primary/10 bg-secondary shadow-soft">
+        <span className="relative mx-auto block size-[3.65rem] overflow-hidden rounded-full border border-primary/10 bg-secondary shadow-soft">
             <span role="img" aria-label={category.name} style={atlasCropStyle(image.src, image.cell)} className="absolute inset-0 bg-no-repeat transition duration-300 group-hover/tile:scale-105" />
         </span>
-        <span className="mt-2 block text-[0.72rem] font-medium leading-[1.15] text-foreground/85 group-hover/tile:text-clay">{category.name}</span>
+        <span className="mt-1.5 block text-[0.7rem] font-medium leading-[1.15] text-foreground/85 group-hover/tile:text-clay">{category.name}</span>
     </Link>;
 }
 
 function ChildGroup({ category, imageFor, onNavigate }: { category: MarketplaceCategoryMenuNode; imageFor: (category: MarketplaceCategoryMenuNode) => { src: string; cell: number }; onNavigate: () => void }) {
     const descendants = allDescendants(category);
-    return <section className="break-inside-avoid border-t border-primary/10 pt-5 first:border-t-0 first:pt-0">
-        <Link href={categoryHref(category)} onClick={onNavigate} className="mb-4 inline-flex items-center gap-2 font-display text-xl font-semibold text-primary hover:text-clay">
+    return <section className="break-inside-avoid border-t border-primary/10 pt-3 first:border-t-0 first:pt-0">
+        <Link href={categoryHref(category)} onClick={onNavigate} className="mb-2.5 inline-flex items-center gap-2 font-display text-lg font-semibold text-primary hover:text-clay">
             {category.name}<ArrowRight className="size-4" />
         </Link>
-        {descendants.length ? <div className="grid grid-cols-3 gap-x-4 gap-y-5 xl:grid-cols-5 2xl:grid-cols-6">
+        {descendants.length ? <div className="grid grid-cols-4 gap-x-3 gap-y-3 xl:grid-cols-6 2xl:grid-cols-8">
             {descendants.map(child => <CategoryTile key={child.id} category={child} image={imageFor(child)} onNavigate={onNavigate} />)}
         </div> : <CategoryTile category={category} image={imageFor(category)} onNavigate={onNavigate} />}
     </section>;
 }
 
 export function CategoryMegaMenu({ open, categories, onNavigate }: { open: boolean; categories: MarketplaceCategoryMenuNode[]; onNavigate: () => void }) {
-    const menuCategories = categories.length ? categories : fallbackMegaMenuCategories;
+    const menuCategories = shoppingMenuCategories(categories.length ? categories : fallbackMegaMenuCategories);
     const [activeId, setActiveId] = useState(menuCategories[0]?.id ?? '');
     const active = menuCategories.find(item => item.id === activeId) ?? menuCategories[0];
 
@@ -145,26 +125,26 @@ export function CategoryMegaMenu({ open, categories, onNavigate }: { open: boole
     });
 
     return <section id="desktop-category-menu" aria-label="Browse marketplace categories" className="absolute inset-x-0 top-full z-[60] hidden border-t border-primary/15 bg-[#fffdf6] text-foreground shadow-[0_26px_55px_-24px_rgba(20,44,31,0.42)] lg:block">
-        <div className="mx-auto grid h-[min(650px,calc(100vh-9.7rem))] min-h-[500px] w-full max-w-[1500px] grid-cols-[285px_minmax(0,1fr)] overflow-hidden px-8 xl:px-12">
-            <nav aria-label="Parent categories" className="overflow-y-auto border-r border-primary/12 py-5 pr-5">
-                <p className="px-4 pb-3 text-[0.68rem] font-bold uppercase tracking-[0.18em] text-clay">Shop categories</p>
+        <div className="mx-auto grid h-[min(500px,calc(100dvh-15rem))] min-h-0 w-full max-w-[1500px] grid-cols-[245px_minmax(0,1fr)] overflow-hidden px-6 xl:px-9">
+            <nav aria-label="Parent categories" className="overflow-y-auto border-r border-primary/12 py-3 pr-3">
+                <p className="px-3 pb-2 text-[0.68rem] font-bold uppercase tracking-[0.18em] text-clay">Shop categories</p>
                 {menuCategories.map(category => {
                     const selected = category.id === active.id;
                     return <Link key={category.id} href={categoryHref(category)} onMouseEnter={() => setActiveId(category.id)} onFocus={() => setActiveId(category.id)} onClick={onNavigate}
-                        className={`flex min-h-11 items-center justify-between gap-3 px-4 py-2.5 text-sm transition ${selected ? 'bg-[#eee7d8] font-semibold text-primary' : 'text-foreground/78 hover:bg-secondary/60 hover:text-primary'}`}>
+                        className={`flex min-h-9 items-center justify-between gap-2 px-3 py-1.5 text-[0.82rem] transition ${selected ? 'bg-[#eee7d8] font-semibold text-primary' : 'text-foreground/78 hover:bg-secondary/60 hover:text-primary'}`}>
                         <span>{category.name}</span><ChevronRight className={`size-3.5 shrink-0 transition ${selected ? 'translate-x-0 text-clay' : '-translate-x-1 text-muted-foreground'}`} />
                     </Link>;
                 })}
             </nav>
 
-            <div className="overflow-y-auto px-9 py-7 xl:px-12">
-                <header className="mb-7 flex items-start justify-between gap-6 border-b border-primary/10 pb-6">
-                    <div><div className="flex items-center gap-2 text-clay"><Grid3X3 className="size-4" /><p className="text-[0.68rem] font-bold uppercase tracking-[0.16em]">Explore the Bazar</p></div><h2 className="mt-2 font-display text-4xl font-semibold text-primary">{active.name}</h2>{active.description ? <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{active.description}</p> : null}</div>
+            <div className="overflow-y-auto px-6 py-4 xl:px-8">
+                <header className="mb-4 flex items-start justify-between gap-4 border-b border-primary/10 pb-3">
+                    <div><h2 className="font-display text-3xl font-semibold text-primary">{active.name}</h2>{active.description ? <p className="mt-2 max-w-xl text-xs leading-5 text-muted-foreground">{active.description}</p> : null}</div>
                     <Link href={categoryHref(active)} onClick={onNavigate} className="inline-flex shrink-0 items-center gap-2 rounded-full border border-primary/15 px-5 py-2.5 text-xs font-bold text-primary hover:border-gold hover:bg-gold/10">Shop all <ArrowRight className="size-4" /></Link>
                 </header>
 
-                {children.length ? <div className="space-y-8">
-                    {ungrouped.length ? <section><h3 className="mb-5 font-display text-xl font-semibold text-primary">Shop by category</h3><div className="grid grid-cols-4 gap-x-5 gap-y-6 xl:grid-cols-7 2xl:grid-cols-8">{ungrouped.map(child => <CategoryTile key={child.id} category={child} image={imageFor(child)} onNavigate={onNavigate} />)}</div></section> : null}
+                {children.length ? <div className="space-y-5">
+                    {ungrouped.length ? <section><h3 className="mb-3 font-display text-lg font-semibold text-primary">Shop by category</h3><div className="grid grid-cols-5 gap-x-3 gap-y-3 xl:grid-cols-8 2xl:grid-cols-10">{ungrouped.map(child => <CategoryTile key={child.id} category={child} image={imageFor(child)} onNavigate={onNavigate} />)}</div></section> : null}
                     {grouped.map(group => <ChildGroup key={group.id} category={group} imageFor={imageFor} onNavigate={onNavigate} />)}
                 </div> : <div className="grid min-h-64 place-items-center rounded-2xl border border-dashed border-primary/20 bg-secondary/25 text-center"><div><p className="font-display text-2xl text-primary">Explore {active.name}</p><p className="mt-2 text-sm text-muted-foreground">Open this category to see all available listings.</p></div></div>}
             </div>

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Badge, Button, Panel, PanelHeader } from '@marketplace/ui';
 import { AdminOnboardingReview } from '@/features/vendor-onboarding/components/admin-onboarding-review';
+import { VendorInterestReview } from './vendor-interest-review';
 
 const statusTone = (status: ApplicationStatus) => status === 'ACCOUNT_CREATED'
     ? 'success'
@@ -116,7 +117,7 @@ export function AdminRoleApplications({ role }: { role: MarketplaceRole }) {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <p className="text-xs font-bold uppercase text-[#8c3a18]">Marketplace operations</p>
-                    <h1 className="mt-2 text-2xl font-bold text-[#222222] sm:text-3xl">Role applications</h1>
+                    <h1 className="mt-2 text-2xl font-bold text-[#222222] sm:text-3xl">Vendor applications</h1>
                     <p className="mt-2 text-sm text-[#63716c]">Review vendor and influencer applications before account creation.</p>
                 </div>
                 <Button variant="secondary" onClick={() => void load()} disabled={loading}>
@@ -208,7 +209,9 @@ export function AdminRoleApplications({ role }: { role: MarketplaceRole }) {
                                 <span className="text-sm text-[#52635c]">Submitted {new Date(selected.createdAt).toLocaleDateString()}</span>
                             </div>
 
-                            {selected.profileData?.onboardingId && role === 'super-admin' ? (
+                            {selected.profileData?.applicationKind === 'SHORT_VENDOR' ? (
+                                <VendorInterestReview application={selected} />
+                            ) : selected.profileData?.onboardingId && role === 'super-admin' ? (
                                 <AdminOnboardingReview id={String(selected.profileData.onboardingId)} />
                             ) : (
                                 <section className="grid gap-5 border-b border-[#dfe6e3] py-7 text-base sm:grid-cols-2">
@@ -219,13 +222,16 @@ export function AdminRoleApplications({ role }: { role: MarketplaceRole }) {
                                 </section>
                             )}
 
-                            <section className="mt-7">
+                            {reviewable ? <section className="mt-5">
                                 <label htmlFor="application-review-note" className="block text-base font-bold text-[#263830]">Review note</label>
                                 <p className="mt-1 text-sm text-[#63716c]">Required when requesting changes or rejecting an application. Explain what the applicant should correct.</p>
-                                <textarea id="application-review-note" value={note} onChange={event => setNote(event.target.value)} maxLength={2000} rows={4} disabled={!reviewable} className="mt-3 w-full rounded-md border border-[#cdd8d3] p-4 text-base leading-7 outline-none focus:border-[#255038] disabled:bg-[#f6f8f7]" />
-                                {['CHANGES_REQUESTED', 'REJECTED'].includes(selected.status) ? <p className="mt-3 text-sm leading-6 text-[#63716c]">Waiting for the applicant to correct and resubmit this application.</p> : null}
-                                {role !== 'super-admin' ? <p className="mt-3 text-sm leading-6 text-[#63716c]">{selected.role === 'VENDOR' ? 'Only a super administrator can review a vendor application.' : 'A super administrator performs final account creation after operations review.'}</p> : null}
-                            </section>
+                                <textarea id="application-review-note" value={note} onChange={event => setNote(event.target.value)} maxLength={2000} rows={3} className="mt-2 w-full rounded-md border border-[#cdd8d3] p-3 text-base leading-6 outline-none focus:border-[#255038]" />
+                            </section> : selected.reviewNote ? <section className="mt-5 rounded-md bg-[#f6f8f7] p-4 text-sm leading-6 text-[#52635c]">
+                                <h3 className="font-bold text-[#263830]">Review note</h3>
+                                <p className="mt-1 whitespace-pre-wrap">{selected.reviewNote}</p>
+                            </section> : null}
+                            {['CHANGES_REQUESTED', 'REJECTED'].includes(selected.status) ? <p className="mt-3 text-sm leading-6 text-[#63716c]">Waiting for the applicant to correct and resubmit this application.</p> : null}
+                            {role !== 'super-admin' && reviewable ? <p className="mt-3 text-sm leading-6 text-[#63716c]">{selected.role === 'VENDOR' ? 'Only a super administrator can review a vendor application.' : 'A super administrator performs final account creation after operations review.'}</p> : null}
                             {blockable ? (
                                 <section className="mt-7 rounded-md border border-[#e9c9c2] bg-[#fff7f4] p-5">
                                     <label htmlFor="application-block-reason" className="block text-base font-bold text-[#823a2b]">Block this vendor application</label>
