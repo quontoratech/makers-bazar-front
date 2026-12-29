@@ -13,10 +13,10 @@ export function MakersHero({ vendorCount, featuredVendorSlug }: { vendorCount: n
         const timer = window.setInterval(() => setActive(current => (current + 1) % slides), 7000);
         return () => window.clearInterval(timer);
     }, []);
-    return <section className="relative h-[530px] overflow-hidden md:h-[570px]">
+    return <section className="relative h-[546px] overflow-hidden md:h-[594px]">
         <div aria-hidden={active !== 0} className={`absolute inset-0 transition-opacity duration-700 ${active === 0 ? 'visible opacity-100' : 'invisible opacity-0'}`}>
             <div className="h-full bg-background paper">
-                <div className="mx-auto grid h-full w-full max-w-[1350px] items-center gap-8 px-6 py-9 md:px-12 lg:grid-cols-[0.92fr_1.08fr]">
+                <div className="mx-auto grid h-full w-full max-w-[1350px] items-center gap-8 px-6 py-11 md:px-12 md:py-12 lg:grid-cols-[0.92fr_1.08fr]">
                     <div className="relative z-10 max-w-xl">
                         <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-[0.68rem] font-semibold tracking-[0.2em] uppercase text-primary"><span className="h-1.5 w-1.5 rounded-full bg-clay" /> Handmade in Pakistan</span>
                         <h1 className="mt-5 text-[3.15rem] font-semibold leading-[0.94] tracking-[-0.02em] text-primary sm:text-[4rem] lg:text-[4.65rem]">There’s a story<br /> behind <em className="text-clay">everything.</em></h1>
@@ -46,7 +46,7 @@ export function MakersHero({ vendorCount, featuredVendorSlug }: { vendorCount: n
         </div>
         <div aria-hidden={active !== 2} className={`absolute inset-0 transition-opacity duration-700 ${active === 2 ? 'visible opacity-100' : 'invisible opacity-0'}`}>
             <div className="h-full overflow-hidden bg-background paper">
-                <div className="mx-auto grid h-full w-full max-w-[1350px] items-center gap-8 px-6 py-9 md:px-12 lg:grid-cols-[0.9fr_1.1fr]">
+                <div className="mx-auto grid h-full w-full max-w-[1350px] items-center gap-8 px-6 py-11 md:px-12 md:py-12 lg:grid-cols-[0.9fr_1.1fr]">
                     <div className="relative z-10 max-w-xl">
                         <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-[0.68rem] font-semibold tracking-[0.2em] uppercase text-primary"><Store className="h-3.5 w-3.5 text-clay" /> For independent makers</span>
                         <h2 className="mt-5 text-[3.15rem] font-semibold leading-[0.94] tracking-[-0.02em] text-primary sm:text-[4rem] lg:text-[4.55rem]">Your work belongs in a <em className="text-clay">beautiful bazar.</em></h2>
