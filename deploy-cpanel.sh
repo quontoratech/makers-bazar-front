@@ -12,6 +12,10 @@ if [[ -x "${NODE_BIN_DIR}/node" && -x "${NODE_BIN_DIR}/npm" ]]; then
   export PATH="${NODE_BIN_DIR}:${PATH}"
 fi
 
+# Keep native SWC/Rayon and libuv pools within shared-hosting thread limits.
+export RAYON_NUM_THREADS=1
+export UV_THREADPOOL_SIZE=1
+
 npm install
 npm run build
 mkdir -p tmp
