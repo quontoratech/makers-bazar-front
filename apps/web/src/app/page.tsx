@@ -3,7 +3,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { DiscoveryCarousel } from '@/components/storefront/discovery-carousel';
 import { MakersHero } from '@/components/storefront/makers-hero';
 import { MakerSlider } from '@/components/storefront/maker-slider';
 import { RecentlyViewedProducts } from '@/features/catalog/components/recently-viewed-products';
@@ -55,19 +54,17 @@ function ProductGrid({ products }: { products: CatalogProduct[] }) {
 function DealCard({ product }: { product: CatalogProduct }) {
     const summary = catalogProductSummary(product);
     const saving = summary.compareAtPrice ? Math.max(0, summary.compareAtPrice - summary.price) : 0;
-    return <article data-home-deal-card className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl bg-card text-foreground">
-        <div className="relative aspect-[4/5] overflow-hidden"><Link href={`/products/${summary.slug}`} className="relative block size-full">
+    return <article className="group overflow-hidden rounded-2xl bg-card text-foreground">
+        <div className="relative h-[155px] overflow-hidden md:h-[165px]"><Link href={`/products/${summary.slug}`} className="relative block size-full">
             <Image src={summary.image} alt={summary.name} fill unoptimized={/^https?:\/\//i.test(summary.image)} className="object-cover transition-transform duration-700 group-hover:scale-105" sizes="(max-width: 1024px) 50vw, 25vw" />
             <span className="absolute left-4 top-4 rounded-full bg-clay px-4 py-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.13em] text-ivory">{saving ? `Save ${formatMoney(saving)}` : 'Popular deal'}</span>
         </Link><ProductCardQuickAdd product={summary} /></div>
-        <div className="flex min-h-[170px] flex-1 flex-col p-4 sm:p-5"><p className="text-[0.62rem] font-semibold uppercase tracking-[0.13em] text-clay">{summary.vendor}</p><Link href={`/products/${summary.slug}`} className="mt-2 block line-clamp-2 min-h-[2.8rem] font-display text-[1.2rem] font-semibold leading-tight text-primary">{summary.name}</Link><p className="mt-auto pt-4 text-sm font-semibold text-primary">{formatMoney(summary.price)} {summary.compareAtPrice ? <span className="ml-2 text-xs font-normal text-muted-foreground line-through">{formatMoney(summary.compareAtPrice)}</span> : null}</p></div>
+        <div className="p-5"><p className="text-[0.62rem] font-semibold uppercase tracking-[0.13em] text-clay">{summary.vendor}</p><Link href={`/products/${summary.slug}`} className="mt-2 block font-display text-[1.2rem] font-semibold leading-tight text-primary">{summary.name}</Link><p className="mt-4 text-sm font-semibold text-primary">{formatMoney(summary.price)} {summary.compareAtPrice ? <span className="ml-2 text-xs font-normal text-muted-foreground line-through">{formatMoney(summary.compareAtPrice)}</span> : null}</p></div>
     </article>;
 }
 
 function DealsShowcase({ products }: { products: CatalogProduct[] }) {
-    const visible = products.slice(0, 4);
-    const columns = visible.length === 1 ? 'mx-auto max-w-sm grid-cols-1' : visible.length === 2 ? 'mx-auto max-w-3xl grid-cols-2' : 'grid-cols-2 lg:grid-cols-4';
-    return <div className={`grid gap-4 ${columns}`}>{visible.map(product => <DealCard key={product.id} product={product} />)}</div>;
+    return <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{products.slice(0, 4).map(product => <DealCard key={product.id} product={product} />)}</div>;
 }
 
 function BundleOffer() {
@@ -85,18 +82,9 @@ function JourneyPanel() {
     return <div className="mt-2.5 grid overflow-hidden rounded-[1.75rem] bg-sand/70 lg:grid-cols-2"><div className="grid grid-cols-2 gap-2 p-2"><img src={asset('maker-2.jpg')} alt="A local textile maker at work" className="h-[340px] w-full rounded-2xl object-cover" /><div className="grid gap-2"><img src={asset('prod-scarf.jpg')} alt="Finished handmade scarf" className="h-[166px] w-full rounded-2xl object-cover" /><img src={asset('tile-handmade.jpg')} alt="Traditional making process" className="h-[166px] w-full rounded-2xl object-cover" /></div></div><div className="flex flex-col justify-center px-8 py-5 md:px-12"><p className="eyebrow">Our Journey</p><h3 className="mt-1.5 text-[2.5rem] leading-[1.02] text-primary md:text-[3rem]">From a shared table to a nationwide bazar.</h3><p className="mt-2.5 max-w-xl text-sm leading-7 text-muted-foreground">The Makers Bazar began with a simple belief: remarkable local work should be easier to discover. We bring products, food, workshops and stories together so makers can grow — and shoppers can buy with meaning.</p><a href="#makers" className="mt-3.5 inline-flex items-center gap-2 text-sm font-semibold text-primary">Meet our community <ArrowRight className="h-4 w-4" /></a></div></div>;
 }
 
-const experienceDiscovery = [
-    { title: 'Find your next workshop', copy: 'Discover classes and hands-on workshops from independent makers.', image: 'workshop-pottery.jpg', href: '/shop?type=workshop#products', action: 'Browse workshops' },
-    { title: 'Make time for an experience', copy: 'Explore activities and experiences available across the Bazar.', image: 'tile-handmade.jpg', href: '/shop?type=experience#products', action: 'Explore experiences' },
-    { title: 'See what’s happening', copy: 'Browse events, tickets and workshops, and find something to look forward to.', image: 'workshop-flowers.jpg', href: '/events', action: 'Explore all events' },
-];
-
 function ExperienceShowcase({ products }: { products: CatalogProduct[] }) {
-    return <section id="workshops" className="bg-sand/50 py-10 md:py-14"><Container>
-        <DiscoveryCarousel id="experiences" eyebrow="Events & Workshops" title="Don't Just Shop. Experience." href="/events" action="All events & workshops">
-            {products.map(product => <ProductCard key={product.id} product={catalogProductSummary(product)} />)}
-            {experienceDiscovery.map(card => <article key={card.href} data-experience-discovery className="group flex min-w-0 snap-start flex-col overflow-hidden rounded-2xl border border-primary/10 bg-card p-2 shadow-soft sm:p-2.5"><Link href={card.href} className="relative block aspect-[4/5] overflow-hidden rounded-xl"><img src={asset(card.image)} alt="" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" /><span className="absolute left-3 top-3 rounded-full bg-background/95 px-3 py-1.5 text-[0.65rem] font-semibold uppercase tracking-wide text-primary">Explore the Bazar</span></Link><div className="flex flex-1 flex-col px-2 pb-3 pt-4"><Link href={card.href} className="font-display text-xl font-semibold leading-tight text-primary">{card.title}</Link><p className="mt-2 text-sm leading-6 text-muted-foreground">{card.copy}</p><Link href={card.href} className="mt-auto inline-flex min-h-11 items-center gap-2 pt-4 text-sm font-semibold text-primary">{card.action}<ArrowRight aria-hidden="true" className="size-4" /></Link></div></article>)}
-        </DiscoveryCarousel>
+    return <section id="workshops" className="bg-sand/50 py-6 md:py-8"><Container><SectionHead eyebrow="Events & Workshops" title="Don't Just Shop. Experience." href="/events" action="All events & workshops" />
+        {products.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{products.slice(0, 3).map(product => <ProductCard key={product.id} product={catalogProductSummary(product)} />)}</div> : <p className="rounded-2xl bg-card p-6 text-sm text-muted-foreground">New events and workshops will appear here when available.</p>}
     </Container></section>;
 }
 
@@ -111,8 +99,7 @@ export default async function HomePage() {
     const deals = catalogDeals(approved);
     const giftMatches = approved.filter(product => /gift/i.test(`${product.categoryName} ${product.name} ${product.metadata?.tags?.join(' ') ?? ''}`));
     const gifts = [...giftMatches, ...approved.filter(product => !giftMatches.some(gift => gift.id === product.id))].slice(0, 5);
-    const makersWithListings = new Set(approved.map(product => product.vendorProfileId));
-    const featuredVendors = [...vendors.filter(vendor => makersWithListings.has(vendor.id)), ...vendors.filter(vendor => !makersWithListings.has(vendor.id))];
+    const featuredVendors = vendors.filter(vendor => approved.some(product => product.vendorProfileId === vendor.id));
 
     return <div className="makers-theme min-h-screen">
         <SiteHeader categories={categories} />
@@ -138,7 +125,7 @@ export default async function HomePage() {
 
 
 
-            {deals.length ? <section id="deals" className="bg-primary py-8 text-ivory md:py-12"><Container><div className="mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-8"><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">Current savings</p><h2 className="mt-1 text-3xl text-ivory md:text-4xl">Today’s Big Deals</h2></div><Link href="/deals" className="inline-flex items-center gap-2 text-sm font-semibold text-gold">See every deal <ArrowRight className="size-4" /></Link></div><DealsShowcase products={deals} /></Container></section> : null}
+            {deals.length ? <section id="deals" className="bg-primary py-4 text-ivory md:py-5"><Container><div className="mb-3 flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">Current savings</p><h2 className="mt-1 text-3xl text-ivory md:text-4xl">Today’s Big Deals</h2></div><Link href="/deals" className="inline-flex items-center gap-2 text-sm font-semibold text-gold">See every deal <ArrowRight className="size-4" /></Link></div><DealsShowcase products={deals} /></Container></section> : null}
 
             <RecentlyViewedProducts products={approved.map(catalogProductSummary)} compact />
 
@@ -157,7 +144,7 @@ export default async function HomePage() {
             {gifts.length ? <section className="py-8 md:py-12"><Container><SectionHead eyebrow="Give something meaningful" title="Special Gifts for Your Loved Ones" copy="Small-batch, personal and made to be remembered." href="/shop?q=gift" action="Explore gifts" /><ProductGrid products={gifts} /></Container></section> : null}
             {/* The Slow Morning Bundle is intentionally hidden. */}
 
-            {featuredVendors.length ? <section id="makers" className="bg-[#fbfaf5] py-10 md:py-14"><Container><MakerSlider vendors={featuredVendors} /></Container></section> : null}
+            {featuredVendors.length ? <section id="makers" className="bg-[#fbfaf5] py-8 md:py-12"><Container><MakerSlider vendors={featuredVendors} /></Container></section> : null}
 
             <ExperienceShowcase products={approved.filter(product => ['EVENT', 'TICKET', 'WORKSHOP', 'EXPERIENCE'].includes(product.productType))} />
             <LocalFoodAndCommunity />
