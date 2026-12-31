@@ -41,7 +41,7 @@ export function CommunityEvents({ products }: { products: CatalogProduct[] }) {
                             const href = `/products/${encodeURIComponent(product.slug)}`;
 
                             return (
-                                <article key={product.id} className="group relative flex min-w-0 flex-col overflow-hidden rounded-[1.15rem] border border-[#eedfd8] bg-[#fffaf7] shadow-[0_3px_9px_rgba(89,44,59,0.06)] transition-shadow hover:shadow-[0_8px_20px_rgba(89,44,59,0.12)]">
+                                <article key={product.id} className="group relative flex min-w-0 flex-col overflow-hidden rounded-[1.15rem] border border-[#eedfd8] bg-canvas shadow-[0_3px_9px_rgba(89,44,59,0.06)] transition-shadow hover:shadow-[0_8px_20px_rgba(89,44,59,0.12)]">
                                     <Link href={href} aria-label={`View ${product.name}`} className="relative block aspect-[2.35] overflow-hidden bg-[#f2e5df]">
                                         {image ? <Image src={image} alt={product.name} fill unoptimized={/^https?:/.test(image)} sizes="(max-width:639px) 100vw, (max-width:1279px) 40vw, 20vw" className="object-cover transition-transform duration-300 group-hover:scale-105" /> : <CalendarDays aria-hidden="true" className="absolute inset-0 m-auto size-9 text-[#aa758f]" />}
                                     </Link>
@@ -66,7 +66,7 @@ export function CommunityEvents({ products }: { products: CatalogProduct[] }) {
                         })}
                     </div>
                 ) : (
-                    <div className="flex min-h-56 flex-col items-center justify-center rounded-[1.15rem] border border-[#eedfd8] bg-[#fffaf7] p-6 text-center">
+                    <div className="flex min-h-56 flex-col items-center justify-center rounded-[1.15rem] border border-[#eedfd8] bg-canvas p-6 text-center">
                         <CalendarDays aria-hidden="true" className="size-8 text-[#aa758f]" />
                         <p className="mt-3 text-sm font-semibold text-[#793653]">Community events are coming soon</p>
                         <p className="mt-2 max-w-md text-sm leading-6 text-[#786570]">Published events and workshops from our community will appear here when registration opens.</p>

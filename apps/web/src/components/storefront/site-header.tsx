@@ -7,7 +7,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
-import { VisitorIntroduction } from './visitor-introduction';
 import { CartLink } from '@/features/cart/components/cart-link';
 import type { MarketplaceCategoryMenuNode } from '@/features/catalog/services/marketplace-products.service';
 import type { LocationPromptScope } from '@/features/location/location-prompt-policy';
@@ -67,7 +66,6 @@ export function SiteHeader({ categories = [], locationPromptScope }: { categorie
     }, [categoryMenuOpen, menuOpen, eventMenuOpen]);
 
     return <>
-        <VisitorIntroduction />
         <div className="overflow-hidden bg-primary py-2.5 text-primary-foreground" aria-label="Discover local makers and experiences">
             <div className="marquee-track flex w-max">{[0, 1].map(index =>
                 <span key={index} className="whitespace-nowrap px-4 text-[0.7rem] tracking-[0.28em] uppercase opacity-90">{announcement.repeat(4)}</span>)}</div>
@@ -116,7 +114,7 @@ export function SiteHeader({ categories = [], locationPromptScope }: { categorie
                     {item.href === '/events' ? <button ref={eventToggleRef} type="button" aria-label="Events & Workshops options" aria-controls="events-navigation-menu" aria-expanded={eventMenuOpen} onClick={() => { eventToggleRef.current?.parentElement?.scrollIntoView({ block: 'nearest', inline: 'start' }); setEventMenuOpen(value => !value); setCategoryMenuOpen(false); setMenuOpen(false); }} onKeyDown={event => { if (event.key === 'ArrowDown') { event.preventDefault(); eventToggleRef.current?.parentElement?.scrollIntoView({ block: 'nearest', inline: 'start' }); setEventMenuOpen(true); setCategoryMenuOpen(false); setMenuOpen(false); requestAnimationFrame(() => document.querySelector<HTMLAnchorElement>('#events-navigation-menu a')?.focus()); } }} className="mr-1 grid size-11 shrink-0 place-items-center rounded-full hover:bg-ivory/12 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white"><ChevronDown aria-hidden="true" className={`size-4 transition-transform ${eventMenuOpen ? 'rotate-180' : ''}`} /></button> : null}
                 </div>)}
             </nav>
-            {eventMenuOpen ? <nav ref={eventMenuRef} style={{ maxHeight: eventMenuHeight === undefined ? '45dvh' : `min(45dvh, ${eventMenuHeight}px)` }} id="events-navigation-menu" aria-label="Events & Workshops" className="absolute inset-x-3 top-full z-[60] max-h-[45dvh] overflow-y-auto rounded-b-2xl border border-primary/15 bg-[#fffdf6] p-3 shadow-xl sm:left-auto sm:right-6 sm:w-96">{eventNavigationLinks.map(item => <Link key={item.href} href={item.href} onClick={closeMenus} className="block rounded-xl px-4 py-3 text-primary hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary"><span className="block text-sm font-semibold">{item.label}</span><span className="mt-1 block text-xs leading-5 text-muted-foreground">{item.description}</span></Link>)}</nav> : null}
+            {eventMenuOpen ? <nav ref={eventMenuRef} style={{ maxHeight: eventMenuHeight === undefined ? '45dvh' : `min(45dvh, ${eventMenuHeight}px)` }} id="events-navigation-menu" aria-label="Events & Workshops" className="absolute inset-x-3 top-full z-[60] max-h-[45dvh] overflow-y-auto rounded-b-2xl border border-primary/15 bg-canvas p-3 shadow-xl sm:left-auto sm:right-6 sm:w-96">{eventNavigationLinks.map(item => <Link key={item.href} href={item.href} onClick={closeMenus} className="block rounded-xl px-4 py-3 text-primary hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary"><span className="block text-sm font-semibold">{item.label}</span><span className="mt-1 block text-xs leading-5 text-muted-foreground">{item.description}</span></Link>)}</nav> : null}
             {menuOpen ? <nav id="mobile-category-menu" ref={mobileMenuRef} aria-label="Mobile categories" style={{ maxHeight: mobileMenuHeight === undefined ? '60dvh' : `min(60dvh, ${mobileMenuHeight}px)` }} className="space-y-5 overflow-y-auto border-t border-border bg-card p-4 lg:hidden">
                 <div className="flex flex-wrap gap-2 border-b border-primary/15 pb-4">{storefrontLinks.filter(item => item.href === '/' || item.href === '/shop').map(item => <Link key={item.href} href={item.href} onClick={closeMenus} className="inline-flex min-h-11 items-center rounded-full bg-secondary px-4 text-sm font-semibold text-primary">{item.label}</Link>)}</div>
                 <MobileCategoryMenu categories={menuCategories} onNavigate={closeMenus} />

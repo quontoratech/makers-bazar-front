@@ -67,8 +67,8 @@ export function FoodCarousel({
             </div>
             <div className="flex items-center gap-2">
                 {(canPrevious || canNext) ? <div className="flex gap-1.5" aria-label={`${title} carousel controls`}>
-                    <button type="button" onClick={() => move(-1)} disabled={!canPrevious} aria-label={`Previous ${title}`} className="grid size-9 place-items-center rounded-full border border-[#e4d1c1] bg-white text-[#4a281b] disabled:opacity-40"><ChevronLeft className="size-4" /></button>
-                    <button type="button" onClick={() => move(1)} disabled={!canNext} aria-label={`Next ${title}`} className="grid size-9 place-items-center rounded-full border border-[#e4d1c1] bg-white text-[#4a281b] disabled:opacity-40"><ChevronRight className="size-4" /></button>
+                    <button type="button" onClick={() => move(-1)} disabled={!canPrevious} aria-label={`Previous ${title}`} className="grid size-9 place-items-center rounded-full border border-[#e4d1c1] bg-canvas text-[#4a281b] disabled:opacity-40"><ChevronLeft className="size-4" /></button>
+                    <button type="button" onClick={() => move(1)} disabled={!canNext} aria-label={`Next ${title}`} className="grid size-9 place-items-center rounded-full border border-[#e4d1c1] bg-canvas text-[#4a281b] disabled:opacity-40"><ChevronRight className="size-4" /></button>
                 </div> : null}
                 <Link href={actionHref} className="inline-flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-[#4a281b] hover:underline md:text-base">{actionLabel}<ArrowRight className="size-4" /></Link>
             </div>

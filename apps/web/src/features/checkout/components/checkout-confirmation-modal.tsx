@@ -36,7 +36,7 @@ export function CheckoutConfirmationModal({
                 aria-describedby="checkout-confirmation-message"
                 aria-labelledby="checkout-confirmation-title"
                 aria-modal="true"
-                className="my-auto w-full max-w-3xl overflow-hidden rounded-md bg-white shadow-2xl"
+                className="my-auto w-full max-w-3xl overflow-hidden rounded-md bg-canvas shadow-2xl"
                 role="dialog"
             >
                 <header className="border-b border-[#dbe5e0] bg-[#f1f8f5] px-5 py-6 text-center sm:px-8">
@@ -69,7 +69,7 @@ export function CheckoutConfirmationModal({
                         ))}
                     </div>
 
-                    <dl className="space-y-3 border-t border-[#d8e1dd] bg-[#f8faf9] px-4 py-4 text-sm">
+                    <dl className="space-y-3 border-t border-[#d8e1dd] bg-canvas px-4 py-4 text-sm">
                         <div className="flex justify-between gap-4"><dt>Products subtotal</dt><dd className="font-semibold">{orderMoney(confirmation.itemsSubtotal)}</dd></div>
                         <div className="flex justify-between gap-4"><dt>Delivery charges</dt><dd className="font-semibold">{orderMoney(confirmation.delivery)}</dd></div>
                         {confirmation.deliveryBreakdown.map((item, index) => (

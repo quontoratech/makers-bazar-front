@@ -162,7 +162,7 @@ export default async function ShopPage({
                             {totalPages > 1 ? (
                                 <nav className="mt-14 flex flex-wrap items-center justify-center gap-2 border-t border-border pt-8" aria-label="Product result pages">
                                     {currentPage > 1 ? (
-                                        <Link href={shopPageHref(params, currentPage - 1)} className="inline-flex h-11 items-center gap-2 rounded-full border border-[#ddcda9] bg-[#fffdf5] px-4 text-sm font-semibold text-primary transition hover:border-gold hover:bg-gold/10">
+                                        <Link href={shopPageHref(params, currentPage - 1)} className="inline-flex h-11 items-center gap-2 rounded-full border border-[#ddcda9] bg-canvas px-4 text-sm font-semibold text-primary transition hover:border-gold hover:bg-gold/10">
                                             <ChevronLeft className="size-4" /> Previous
                                         </Link>
                                     ) : (
@@ -177,13 +177,13 @@ export default async function ShopPage({
                                             key={page}
                                             href={shopPageHref(params, page)}
                                             aria-current={page === currentPage ? 'page' : undefined}
-                                            className={`grid size-11 place-items-center rounded-full border text-sm font-bold transition ${page === currentPage ? 'border-primary bg-primary text-ivory' : 'border-[#ddcda9] bg-[#fffdf5] text-primary hover:border-gold hover:bg-gold/10'}`}
+                                            className={`grid size-11 place-items-center rounded-full border text-sm font-bold transition ${page === currentPage ? 'border-primary bg-primary text-ivory' : 'border-[#ddcda9] bg-canvas text-primary hover:border-gold hover:bg-gold/10'}`}
                                         >
                                             {page}
                                         </Link>
                                     ))}
                                     {currentPage < totalPages ? (
-                                        <Link href={shopPageHref(params, currentPage + 1)} className="inline-flex h-11 items-center gap-2 rounded-full border border-[#ddcda9] bg-[#fffdf5] px-4 text-sm font-semibold text-primary transition hover:border-gold hover:bg-gold/10">
+                                        <Link href={shopPageHref(params, currentPage + 1)} className="inline-flex h-11 items-center gap-2 rounded-full border border-[#ddcda9] bg-canvas px-4 text-sm font-semibold text-primary transition hover:border-gold hover:bg-gold/10">
                                             Next <ChevronRight className="size-4" />
                                         </Link>
                                     ) : (

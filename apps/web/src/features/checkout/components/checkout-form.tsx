@@ -44,8 +44,8 @@ interface CheckoutCouponQuote {
 type CheckoutFieldName = 'emailAddress' | 'fullName' | 'phoneNumber' | 'streetLine1' | 'city' | 'postalCode' | 'province';
 type CheckoutFieldErrors = Partial<Record<CheckoutFieldName, string>>;
 
-const inputClass = 'mt-2 h-11 w-full rounded-md border border-[#ddcda9] bg-[#fffdf5] px-3 text-sm outline-none focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6]';
-const textareaClass = 'mt-2 min-h-24 w-full resize-none rounded-md border border-[#ddcda9] bg-[#fffdf5] p-3 text-sm outline-none focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6]';
+const inputClass = 'mt-2 h-11 w-full rounded-md border border-[#ddcda9] bg-canvas px-3 text-sm outline-none focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6]';
+const textareaClass = 'mt-2 min-h-24 w-full resize-none rounded-md border border-[#ddcda9] bg-canvas p-3 text-sm outline-none focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6]';
 
 export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }: CheckoutFormProps) {
     const router = useRouter();
@@ -445,7 +445,7 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
 
             <div className="mt-9 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
                 <div className="flex min-w-0 flex-col gap-6">
-                    <section className="rounded-xl border border-[#dfd1ae] bg-[#fffdf7] p-6">
+                    <section className="rounded-xl border border-[#dfd1ae] bg-canvas p-6">
                         <h2 className="flex items-center gap-3 text-2xl text-primary"><span className="grid size-7 place-items-center rounded-full bg-primary font-sans text-xs font-bold text-white">1</span>Contact</h2>
                         <div className="mt-6 grid gap-4 sm:grid-cols-2">
                             <label className="text-xs font-medium text-[#6f6b61] sm:col-span-2">Email address <span className="text-[#9b3f22]">*</span><input name="emailAddress" type="email" required defaultValue={customer?.emailAddress} readOnly={Boolean(customer)} maxLength={254} autoComplete="email" onChange={() => clearFieldError('emailAddress')} placeholder="you@example.com" aria-invalid={Boolean(fieldErrors.emailAddress)} aria-describedby={fieldErrors.emailAddress ? 'emailAddress-error' : undefined} className={fieldClass('emailAddress')} />{fieldErrors.emailAddress ? <span id="emailAddress-error" className="mt-1.5 block text-xs font-semibold text-[#b23a2b]" role="alert">{fieldErrors.emailAddress}</span> : null}</label>
@@ -454,7 +454,7 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
                         </div>
                     </section>
 
-                    {requiresShipping ? <section className="rounded-xl border border-[#dfd1ae] bg-[#fffdf7] p-6">
+                    {requiresShipping ? <section className="rounded-xl border border-[#dfd1ae] bg-canvas p-6">
                         <h2 className="flex items-center gap-3 text-2xl text-primary"><span className="grid size-7 place-items-center rounded-full bg-primary font-sans text-xs font-bold text-white">2</span>Delivery address</h2>
                         <div className="mt-6 grid gap-4 sm:grid-cols-2">
                             <label className="text-xs font-medium text-[#6f6b61] sm:col-span-2">Street address <span className="text-[#9b3f22]">*</span><input required name="streetLine1" onChange={() => clearFieldError('streetLine1')} autoComplete="street-address" aria-invalid={Boolean(fieldErrors.streetLine1)} aria-describedby={fieldErrors.streetLine1 ? 'streetLine1-error' : undefined} className={fieldClass('streetLine1')} />{fieldErrors.streetLine1 ? <span id="streetLine1-error" className="mt-1.5 block text-xs font-semibold text-[#b23a2b]" role="alert">{fieldErrors.streetLine1}</span> : null}</label>
@@ -466,12 +466,12 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
                         </div>
                     </section> : <input type="hidden" name="city" value={city || 'Digital delivery'} />}
 
-                    {requiresShipping ? <section className="rounded-xl border border-[#dfd1ae] bg-[#fffdf7] p-6">
+                    {requiresShipping ? <section className="rounded-xl border border-[#dfd1ae] bg-canvas p-6">
                         <h2 className="flex items-center gap-3 text-2xl text-primary"><span className="grid size-7 place-items-center rounded-full bg-primary font-sans text-xs font-bold text-white">3</span>Delivery method</h2>
-                        <div className="mt-6 flex flex-wrap items-center gap-3 rounded-lg border border-[#8ea99b] bg-[#fffdf5] p-4"><span className="size-3 rounded-full border-4 border-white bg-primary ring-1 ring-primary" /><Truck className="size-5 shrink-0 text-[#8c3a18]" /><div className="min-w-0 flex-1"><p className="text-sm font-bold text-primary">Standard delivery</p><p className="mt-1 text-xs text-[#746f64]">Delivery timing is calculated for each maker</p></div><span className="w-full text-sm font-semibold text-primary sm:w-auto">{quoteLoading ? 'Calculating' : shippingQuote ? shippingQuote.total === 0 ? 'Free' : formatMoney(shippingQuote.total / 100) : 'Complete address'}</span></div>
+                        <div className="mt-6 flex flex-wrap items-center gap-3 rounded-lg border border-[#8ea99b] bg-canvas p-4"><span className="size-3 rounded-full border-4 border-white bg-primary ring-1 ring-primary" /><Truck className="size-5 shrink-0 text-[#8c3a18]" /><div className="min-w-0 flex-1"><p className="text-sm font-bold text-primary">Standard delivery</p><p className="mt-1 text-xs text-[#746f64]">Delivery timing is calculated for each maker</p></div><span className="w-full text-sm font-semibold text-primary sm:w-auto">{quoteLoading ? 'Calculating' : shippingQuote ? shippingQuote.total === 0 ? 'Free' : formatMoney(shippingQuote.total / 100) : 'Complete address'}</span></div>
                     </section> : null}
 
-                    <section className="order-5 rounded-xl border border-[#dfd1ae] bg-[#fffdf7] p-6">
+                    <section className="order-5 rounded-xl border border-[#dfd1ae] bg-canvas p-6">
                         <div className="flex items-start gap-3">
                             <MessageSquareText className="mt-0.5 size-5 shrink-0 text-[#255038]" />
                             <div>
@@ -522,7 +522,7 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
                         ) : null}
                     </section>
 
-                    <section className="order-4 rounded-xl border border-[#dfd1ae] bg-[#fffdf7] p-6">
+                    <section className="order-4 rounded-xl border border-[#dfd1ae] bg-canvas p-6">
                         <h2 className="flex items-center gap-3 text-2xl text-primary"><span className="grid size-7 place-items-center rounded-full bg-primary font-sans text-xs font-bold text-white">4</span>Payment</h2>
                         <PaymentInformation onAvailabilityChange={setPaymentAvailable} />
                         {isQuoteCheckout ? <p className="mt-3 text-xs leading-5 text-[#687770]">Your order uses the amount agreed with your vendor. Payment is confirmed separately by the marketplace.</p> : null}
@@ -543,7 +543,7 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
                                             </div>
                                         ) : (
                                             <div className="mt-3 flex gap-2">
-                                                <input id="checkout-coupon" name="couponCode" autoComplete="off" aria-describedby={couponError ? "coupon-error" : undefined} aria-invalid={Boolean(couponError)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); if (!couponLoading && couponInput.trim()) void applyCoupon(); } }} value={couponInput} onChange={event => setCouponInput(event.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 40))} placeholder="Enter promo or coupon code" className="h-11 min-w-0 flex-1 rounded-md border border-[#cdd8d3] bg-white px-3 text-sm uppercase outline-none focus:border-[#255038] focus:ring-2 focus:ring-[#dcece6]" />
+                                                <input id="checkout-coupon" name="couponCode" autoComplete="off" aria-describedby={couponError ? "coupon-error" : undefined} aria-invalid={Boolean(couponError)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); if (!couponLoading && couponInput.trim()) void applyCoupon(); } }} value={couponInput} onChange={event => setCouponInput(event.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 40))} placeholder="Enter promo or coupon code" className="h-11 min-w-0 flex-1 rounded-md border border-[#cdd8d3] bg-canvas px-3 text-sm uppercase outline-none focus:border-[#255038] focus:ring-2 focus:ring-[#dcece6]" />
                                                 <Button type="button" variant="secondary" className="h-11 shrink-0" disabled={couponLoading || !couponInput.trim()} onClick={applyCoupon}>{couponLoading ? <LoaderCircle className="size-4 animate-spin" /> : <TicketPercent className="size-4" />}Apply</Button>
                                             </div>
                                         )}
@@ -576,7 +576,7 @@ export function CheckoutForm({ mode, quoteId, customer, renewal, renewalToken }:
                     </section>
                 </div>
 
-                <aside className="min-w-0 h-fit rounded-xl border border-[#dfd1ae] bg-[#fffdf7] p-7 shadow-[0_12px_32px_rgba(75,57,26,0.08)] lg:sticky lg:top-36">
+                <aside className="min-w-0 h-fit rounded-xl border border-[#dfd1ae] bg-canvas p-7 shadow-[0_12px_32px_rgba(75,57,26,0.08)] lg:sticky lg:top-36">
                     <h2 className="text-2xl text-primary">Your order</h2>
                     <div className="mt-4 divide-y divide-[#e1e7e4]">
                         {items.map(item => <div key={item.key} className="flex items-center gap-3 py-3 text-sm">{item.image ? <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-[#f2ead8]"><Image src={item.image} alt="" fill unoptimized={/^https?:\/\//i.test(item.image)} className="object-cover" sizes="56px" /><span className="absolute right-0 top-0 grid size-5 place-items-center rounded-full bg-primary text-[9px] font-bold text-white">{item.quantity}</span></div> : null}<div className="min-w-0 flex-1"><p className="truncate font-bold text-primary">{item.name}</p><p className="mt-1 text-xs text-[#687770]">{item.vendor}</p></div><span className="shrink-0 text-xs font-semibold text-primary">{formatMoney(item.price * item.quantity)}</span></div>)}

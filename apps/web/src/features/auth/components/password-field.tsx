@@ -19,7 +19,7 @@ export function PasswordField({
     autoComplete,
     minLength,
     containerClassName = 'mt-5',
-    inputClassName = 'h-11 w-full rounded-md border border-[#ddcda9] bg-[#fffdf5] px-3 pr-11 text-sm text-[#263830] outline-none transition-shadow focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6]',
+    inputClassName = 'h-11 w-full rounded-md border border-[#ddcda9] bg-canvas px-3 pr-11 text-sm text-[#263830] outline-none transition-shadow focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6]',
     error,
 }: PasswordFieldProps) {
     const [visible, setVisible] = useState(false);

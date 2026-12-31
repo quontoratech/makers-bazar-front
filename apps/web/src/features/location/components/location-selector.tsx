@@ -7,12 +7,11 @@ import { createPortal } from 'react-dom';
 
 import { MARKETPLACE_LOCATION_COOKIE, parseLocationPreference, serializeLocationPreference } from '../location-cookie';
 import { findPakistanCity, pakistanProvinces } from '../location-data';
-import { hasSeenVisitorIntroduction, visitorIntroductionEligible, VISITOR_INTRODUCTION_DISMISSED } from '@/features/storefront/visitor-introduction';
 import { CityCombobox } from './city-combobox';
 import { MarketplaceLocationPreference } from '../types';
 import { LocationPromptScope, locationPromptScopeForPath, locationPromptSessionKey } from '../location-prompt-policy';
 
-const inputClass = 'h-12 w-full rounded-lg border border-[#ddcda9] bg-[#fffdf5] px-3 text-sm text-primary outline-none transition focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6] disabled:cursor-not-allowed disabled:opacity-100';
+const inputClass = 'h-12 w-full rounded-lg border border-[#ddcda9] bg-canvas px-3 text-sm text-primary outline-none transition focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6] disabled:cursor-not-allowed disabled:opacity-100';
 const locationUpdatedEvent = 'marketplace-location-updated';
 
 function readBrowserLocation() {
@@ -52,7 +51,6 @@ export function LocationSelector({ placement = 'desktop', variant = 'header', au
         }
         const promptForLocation = () => {
             if (readBrowserLocation() || variant !== 'header' || !placementMatches || !promptScope) return;
-            if (visitorIntroductionEligible(pathname) && !hasSeenVisitorIntroduction()) return;
             try {
                 const key = locationPromptSessionKey(promptScope);
                 if (window.sessionStorage.getItem(key) !== '1') {
@@ -64,13 +62,6 @@ export function LocationSelector({ placement = 'desktop', variant = 'header', au
             }
         };
         promptForLocation();
-        let introductionTimer: ReturnType<typeof setTimeout>;
-        const introductionFinished = () => {
-            // Let the introduction close (or its destination route mount) first.
-            clearTimeout(introductionTimer);
-            introductionTimer = setTimeout(promptForLocation, 300);
-        };
-        window.addEventListener(VISITOR_INTRODUCTION_DISMISSED, introductionFinished);
 
         const syncLocation = () => {
             const next = readBrowserLocation();
@@ -82,8 +73,6 @@ export function LocationSelector({ placement = 'desktop', variant = 'header', au
         };
         window.addEventListener(locationUpdatedEvent, syncLocation);
         return () => {
-            clearTimeout(introductionTimer);
-            window.removeEventListener(VISITOR_INTRODUCTION_DISMISSED, introductionFinished);
             window.removeEventListener(locationUpdatedEvent, syncLocation);
         };
     }, [placement, pathname, variant, autoPromptScope]);
@@ -141,7 +130,7 @@ export function LocationSelector({ placement = 'desktop', variant = 'header', au
             {open ? createPortal(<div className="fixed inset-0 z-[100] grid place-items-center bg-black/55 p-4 backdrop-blur-[2px]" role="presentation" onMouseDown={event => {
                 if (event.target === event.currentTarget) setOpen(false);
             }}>
-                <section role="dialog" aria-modal="true" aria-labelledby="location-title" className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#dfd1ae] bg-[#fffdf7] shadow-[0_30px_90px_rgba(20,40,31,0.3)]">
+                <section role="dialog" aria-modal="true" aria-labelledby="location-title" className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#dfd1ae] bg-canvas shadow-[0_30px_90px_rgba(20,40,31,0.3)]">
                     <header className="flex items-start justify-between gap-5 border-b border-[#dfd1ae] px-6 py-6 sm:px-8">
                         <div className="flex items-start gap-4"><span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#e8f3ee] text-primary"><LocateFixed className="size-6"/></span><div><p className="text-xs font-bold uppercase tracking-[0.12em] text-clay">Delivery location</p><h2 id="location-title" className="mt-1 font-display text-3xl leading-tight text-primary">What should we show near you?</h2><p className="mt-2 max-w-lg text-sm leading-6 text-muted-foreground">We use your city and area to show vendors and products that can serve your address.</p></div></div>
                         <button type="button" onClick={() => setOpen(false)} className="grid size-10 shrink-0 place-items-center rounded-full border border-border bg-background text-primary transition hover:border-gold hover:bg-gold/10" aria-label="Close location selector"><X className="size-5"/></button>
@@ -157,7 +146,7 @@ export function LocationSelector({ placement = 'desktop', variant = 'header', au
                         <p className="mt-5 text-xs leading-5 text-muted-foreground">Your selected location is saved in this browser. Exact delivery eligibility and charges are confirmed at checkout.</p>
                         {error ? <div className="mt-4 rounded-md border border-[#edc1b8] bg-[#fff2ef] px-4 py-3 text-sm font-semibold text-[#8c3a18]" role="alert">{error}</div> : null}
                         <div className="mt-7 flex flex-col-reverse gap-3 border-t border-[#dfd1ae] pt-6 sm:flex-row sm:justify-between">
-                            <button type="button" onClick={() => persist({ countryCode: 'PK', countryName: 'Pakistan' })} className="h-12 rounded-xl border border-[#ddcda9] bg-[#fffdf5] px-5 text-sm font-bold text-primary transition hover:border-gold hover:bg-gold/10">Browse all Pakistan</button>
+                            <button type="button" onClick={() => persist({ countryCode: 'PK', countryName: 'Pakistan' })} className="h-12 rounded-xl border border-[#ddcda9] bg-canvas px-5 text-sm font-bold text-primary transition hover:border-gold hover:bg-gold/10">Browse all Pakistan</button>
                             <button className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-bold text-ivory transition hover:bg-forest-deep"><MapPin className="size-4"/>Use this location</button>
                         </div>
                     </form>

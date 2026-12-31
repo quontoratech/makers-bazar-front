@@ -59,8 +59,8 @@ const targetOptions: Array<{ value: ReportTargetType; label: string; icon: typeo
 ];
 
 const validTargetTypes = new Set<ReportTargetType>(['SHOP', 'LISTING', 'USER', 'SUSPICIOUS_ACTIVITY']);
-const inputClass = 'mt-2 h-12 w-full rounded-lg border border-[#ddcda9] bg-[#fffdf5] px-4 text-sm text-[#263830] outline-none transition focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6]';
-const textareaClass = 'mt-2 w-full rounded-lg border border-[#ddcda9] bg-[#fffdf5] px-4 py-3 text-sm leading-6 text-[#263830] outline-none transition focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6]';
+const inputClass = 'mt-2 h-12 w-full rounded-lg border border-[#ddcda9] bg-canvas px-4 text-sm text-[#263830] outline-none transition focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6]';
+const textareaClass = 'mt-2 w-full rounded-lg border border-[#ddcda9] bg-canvas px-4 py-3 text-sm leading-6 text-[#263830] outline-none transition focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6]';
 
 function initialTargetType(value?: string): ReportTargetType {
     const normalized = String(value ?? '').toUpperCase() as ReportTargetType;
@@ -177,7 +177,7 @@ export function MarketplaceReportForm({ reporterName, reporterEmail, vendors, in
 
     if (submitted) {
         return (
-            <section className="mx-auto max-w-2xl rounded-2xl border border-[#dfd1ae] bg-[#fffdf7] p-7 text-center shadow-[0_14px_40px_rgba(75,57,26,0.08)] sm:p-10">
+            <section className="mx-auto max-w-2xl rounded-2xl border border-[#dfd1ae] bg-canvas p-7 text-center shadow-[0_14px_40px_rgba(75,57,26,0.08)] sm:p-10">
                 <span className="mx-auto grid size-14 place-items-center rounded-full bg-[#e6f4ed] text-[#236548]"><CheckCircle2 className="size-7" /></span>
                 <p className="mt-5 text-xs font-bold uppercase text-[#8c3a18]">Report submitted</p>
                 <h1 className="mt-2 text-3xl font-black">Thank you for helping keep the marketplace safe</h1>
@@ -192,7 +192,7 @@ export function MarketplaceReportForm({ reporterName, reporterEmail, vendors, in
     }
 
     return (
-        <form onSubmit={submit} className="mx-auto max-w-[1180px] overflow-hidden rounded-2xl border border-[#dfd1ae] bg-[#fffdf7] shadow-[0_14px_40px_rgba(75,57,26,0.07)]">
+        <form onSubmit={submit} className="mx-auto max-w-[1180px] overflow-hidden rounded-2xl border border-[#dfd1ae] bg-canvas shadow-[0_14px_40px_rgba(75,57,26,0.07)]">
             <section className="grid gap-6 border-b border-[#eadfc7] p-6 sm:p-8 lg:grid-cols-[220px_minmax(0,1fr)]">
                 <div>
                     <div className="flex items-center gap-2"><FileText className="size-5 text-[#255038]" /><h2 className="font-black">Your details</h2></div>
@@ -221,7 +221,7 @@ export function MarketplaceReportForm({ reporterName, reporterEmail, vendors, in
                                         key={option.value}
                                         type="button"
                                         onClick={() => setTargetType(option.value)}
-                                        className={cn('flex min-h-12 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-bold transition', targetType === option.value ? 'border-[#255038] bg-[#255038] text-white' : 'border-[#ddcda9] bg-[#fffdf5] text-[#52635c] hover:border-[#b78f58] hover:bg-[#fbf2dd]')}
+                                        className={cn('flex min-h-12 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-bold transition', targetType === option.value ? 'border-[#255038] bg-[#255038] text-white' : 'border-[#ddcda9] bg-canvas text-[#52635c] hover:border-[#b78f58] hover:bg-[#fbf2dd]')}
                                     >
                                         <Icon className="size-4" />{option.label}
                                     </button>
@@ -281,7 +281,7 @@ export function MarketplaceReportForm({ reporterName, reporterEmail, vendors, in
                     <p className="mt-2 text-xs leading-5 text-[#718079]">Add 1 to 5 screenshots or photos. JPG, PNG, or WebP up to 5 MB each.</p>
                 </div>
                 <div>
-                    <label className="flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#cbb887] bg-[#fffdf5] px-4 text-center transition hover:border-[#8fa291] hover:bg-[#faf2df]">
+                    <label className="flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#cbb887] bg-canvas px-4 text-center transition hover:border-[#8fa291] hover:bg-[#faf2df]">
                         <ImagePlus className="size-6 text-[#255038]" />
                         <span className="mt-2 text-sm font-bold">Add proof images</span>
                         <span className="mt-1 text-xs text-[#718079]">Messages, product condition, listing claims, receipts, or delivery proof</span>
@@ -292,7 +292,7 @@ export function MarketplaceReportForm({ reporterName, reporterEmail, vendors, in
                             {previews.map(({ file, url }, index) => (
                                 <div key={`${file.name}-${file.size}`} className="relative aspect-square overflow-hidden rounded-md border border-[#d8e1dd] bg-[#edf1ef]">
                                     <Image src={url} alt={file.name} fill unoptimized className="object-cover" sizes="160px" />
-                                    <button type="button" onClick={() => setFiles(current => current.filter((_, itemIndex) => itemIndex !== index))} className="absolute right-1.5 top-1.5 grid size-7 place-items-center rounded-full bg-white text-[#8c3a18] shadow" aria-label={`Remove ${file.name}`}><Trash2 className="size-3.5" /></button>
+                                    <button type="button" onClick={() => setFiles(current => current.filter((_, itemIndex) => itemIndex !== index))} className="absolute right-1.5 top-1.5 grid size-7 place-items-center rounded-full bg-canvas text-[#8c3a18] shadow" aria-label={`Remove ${file.name}`}><Trash2 className="size-3.5" /></button>
                                 </div>
                             ))}
                         </div>

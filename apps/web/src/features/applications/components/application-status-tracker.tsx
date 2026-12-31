@@ -22,7 +22,7 @@ export function ApplicationStatusTracker({ application, embedded = false }: { ap
     const activeIndex = currentStep(application.status);
     const needsCorrection = application.status === 'REJECTED' || application.status === 'CHANGES_REQUESTED';
     return (
-        <section className={`rounded-2xl p-4 sm:p-5 ${embedded ? 'bg-[#f7f3e8]' : 'border border-[#dfd1ae] bg-[#fffdf7] shadow-[0_18px_55px_rgba(72,55,25,0.06)]'}`} aria-label="Application status">
+        <section className={`rounded-2xl p-4 sm:p-5 ${embedded ? 'bg-[#f7f3e8]' : 'border border-[#dfd1ae] bg-canvas shadow-[0_18px_55px_rgba(72,55,25,0.06)]'}`} aria-label="Application status">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#9b482b]">Application {application.reference}</p>

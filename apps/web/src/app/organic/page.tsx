@@ -43,7 +43,7 @@ export default async function OrganicPage() {
                         <span className="block">grown naturally.</span>
                     </h1>
                     <p className="mt-4 max-w-[470px] text-base leading-relaxed text-[#423e30] md:text-[1.08rem]">Discover organic finds, locally sourced produce and thoughtfully made everyday essentials.</p>
-                    <form role="search" aria-label="Search organic products" action="/shop" className="mt-5 flex h-12 w-full max-w-[530px] items-center rounded-full border border-[#e4ddd0] bg-white/95 p-1 pl-4 shadow-[0_5px_16px_rgba(76,59,32,0.14)] sm:h-14">
+                    <form role="search" aria-label="Search organic products" action="/shop" className="mt-5 flex h-12 w-full max-w-[530px] items-center rounded-full border border-[#e4ddd0] bg-canvas/95 p-1 pl-4 shadow-[0_5px_16px_rgba(76,59,32,0.14)] sm:h-14">
                         <Search aria-hidden="true" className="size-5 shrink-0 text-[#61543e]" />
                         <label htmlFor="organic-search" className="sr-only">Search organic products, brands or categories</label>
                         <CatalogSearchInput id="organic-search" name="q" placeholder="Search organic products, brands or categories" className="min-w-0 flex-1 bg-transparent px-3 text-sm text-[#362d1d] outline-none placeholder:text-[#7a7266]" />

@@ -6,10 +6,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     const returnTo = typeof target === 'string' ? target : typeof next === 'string' ? next : undefined;
     return (
         <AuthShell
-            eyebrow="One account, one approved role"
-            title="Welcome back to The Makers Bazar"
+            eyebrow="One Account, One Approved Role"
+            title="Welcome Back To The Makers Bazar"
             description="Customers, vendors, influencers, and administrators enter through one secure login and are routed only to their assigned workspace."
-            alternateLabel="New customer? Create an account"
+            alternateLabel="New Customer? Create An Account"
             alternateHref={returnTo ? `/signup?returnTo=${encodeURIComponent(returnTo)}` : '/signup'}
         >
             <LoginForm

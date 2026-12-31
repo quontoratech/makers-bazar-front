@@ -124,7 +124,7 @@ export function CategoryMegaMenu({ open, categories, onNavigate }: { open: boole
             ?? atlas.offset + (imageIndexByCode.get(category.code) ?? 0),
     });
 
-    return <section id="desktop-category-menu" aria-label="Browse marketplace categories" className="absolute inset-x-0 top-full z-[60] hidden border-t border-primary/15 bg-[#fffdf6] text-foreground shadow-[0_26px_55px_-24px_rgba(20,44,31,0.42)] lg:block">
+    return <section id="desktop-category-menu" aria-label="Browse marketplace categories" className="absolute inset-x-0 top-full z-[60] hidden border-t border-primary/15 bg-canvas text-foreground shadow-[0_26px_55px_-24px_rgba(20,44,31,0.42)] lg:block">
         <div className="mx-auto grid h-[min(500px,calc(100dvh-15rem))] min-h-0 w-full max-w-[1500px] grid-cols-[245px_minmax(0,1fr)] overflow-hidden px-6 xl:px-9">
             <nav aria-label="Parent categories" className="overflow-y-auto border-r border-primary/12 py-3 pr-3">
                 <p className="px-3 pb-2 text-[0.68rem] font-bold uppercase tracking-[0.18em] text-clay">Shop categories</p>

@@ -14,7 +14,7 @@ interface ClassInquiryFormProps {
     previewMode?: boolean;
 }
 
-const inputClass = 'mt-1.5 h-10 w-full rounded-md border border-[#cbd7d1] bg-white px-3 text-sm outline-none focus:border-[#255038] focus:ring-2 focus:ring-[#dcece6]';
+const inputClass = 'mt-1.5 h-10 w-full rounded-md border border-[#cbd7d1] bg-canvas px-3 text-sm outline-none focus:border-[#255038] focus:ring-2 focus:ring-[#dcece6]';
 
 export function ClassInquiryForm({ productId, slug, vendor, classOptions, previewMode = false }: ClassInquiryFormProps) {
     const router = useRouter();
@@ -78,7 +78,7 @@ export function ClassInquiryForm({ productId, slug, vendor, classOptions, previe
                     </select>
                 </label>
                 <label className="text-xs font-black uppercase text-[#63756d]">Preferred start date<input required name="desiredStartDate" type="date" min={new Date().toISOString().slice(0, 10)} className={inputClass} /></label>
-                <label className="text-xs font-black uppercase text-[#63756d] sm:col-span-2">Your question<textarea required name="details" minLength={5} maxLength={2000} rows={3} placeholder="For example: Can I join the 7 PM class, and what should I bring?" className="mt-1.5 w-full rounded-md border border-[#cbd7d1] bg-white p-3 text-sm normal-case outline-none focus:border-[#255038] focus:ring-2 focus:ring-[#dcece6]" /></label>
+                <label className="text-xs font-black uppercase text-[#63756d] sm:col-span-2">Your question<textarea required name="details" minLength={5} maxLength={2000} rows={3} placeholder="For example: Can I join the 7 PM class, and what should I bring?" className="mt-1.5 w-full rounded-md border border-[#cbd7d1] bg-canvas p-3 text-sm normal-case outline-none focus:border-[#255038] focus:ring-2 focus:ring-[#dcece6]" /></label>
                 {message ? <p role="alert" className="text-sm font-bold text-[#8c3a18] sm:col-span-2">{message}</p> : null}
                 <button type="submit" disabled={previewMode || submitting} className="flex h-11 items-center justify-center gap-2 rounded-md bg-[#255038] px-4 text-sm font-black text-white hover:bg-[#102f28] disabled:cursor-not-allowed disabled:opacity-55 sm:col-span-2">{submitting ? <LoaderCircle className="size-4 animate-spin" /> : <Send className="size-4" />}{previewMode ? 'Inquiry disabled in preview' : submitting ? 'Sending question' : 'Message vendor about this class'}</button>
             </form>

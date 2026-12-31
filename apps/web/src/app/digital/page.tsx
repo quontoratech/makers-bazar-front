@@ -50,7 +50,7 @@ export default async function DigitalPage() {
     });
 
     return <StorefrontShell>
-        <div className="bg-[#fcf5ee] pb-3 md:pb-5">
+        <div className="bg-canvas pb-3 md:pb-5">
             <section aria-labelledby="digital-hero-title" className="mx-auto w-full max-w-[1440px] px-3 pt-3 md:px-6 md:pt-5">
                 <div className="relative isolate overflow-hidden rounded-[1.25rem] bg-[#17333f] text-[#fff8ee]">
                     <div className="grid md:min-h-[400px] md:grid-cols-[1.06fr_1fr] xl:min-h-[430px]">
@@ -59,7 +59,7 @@ export default async function DigitalPage() {
                             <h1 id="digital-hero-title" className="mt-4 max-w-[640px] font-display text-[2.65rem] font-semibold leading-[1.02] tracking-[-0.018em] text-[#fff8ee] sm:text-5xl md:text-[2.1rem] lg:text-[2.65rem] xl:text-[3.5rem]">Tools, templates and ideas<br className="hidden xl:block" /> to download <span className="relative inline-block">instantly.<svg aria-hidden="true" viewBox="0 0 200 12" preserveAspectRatio="none" fill="none" className="absolute -bottom-1 left-0 h-2 w-full text-[#ee8c75]"><path d="M4 8C48 1 116 1 196 6" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /></svg></span></h1>
                             <p className="mt-5 max-w-[470px] text-sm leading-6 text-[#e7eeee]/90 lg:text-base">Planners, design assets, business tools, e-books and more from Pakistan’s creative community.</p>
 
-                            <form role="search" aria-label="Search digital products" action="/shop" className="mt-5 flex min-h-12 w-full max-w-[600px] items-center rounded-full border border-[#d9dcd9] bg-[#fffdf8] p-1.5 pl-4 shadow-[0_3px_14px_rgba(0,0,0,0.1)] focus-within:ring-2 focus-within:ring-[#ee8c75]">
+                            <form role="search" aria-label="Search digital products" action="/shop" className="mt-5 flex min-h-12 w-full max-w-[600px] items-center rounded-full border border-[#d9dcd9] bg-canvas p-1.5 pl-4 shadow-[0_3px_14px_rgba(0,0,0,0.1)] focus-within:ring-2 focus-within:ring-[#ee8c75]">
                                 <Search aria-hidden="true" className="size-4 shrink-0 text-[#35464c]" />
                                 <label htmlFor="digital-products-search" className="sr-only">Search digital products, templates or planners</label>
                                 <CatalogSearchInput id="digital-products-search" name="q" placeholder="Search digital products, templates, planners..." className="min-w-0 flex-1 bg-transparent px-3 py-1.5 text-xs text-[#263d46] outline-none placeholder:text-[#586066] sm:text-sm" />

@@ -31,11 +31,11 @@ export async function TrendingDigitalProducts() {
                 const previewImage = resolveCatalogAssetUrl(product.assets.find(asset => asset.id !== product.featuredAsset?.id)?.preview ?? product.featuredAsset?.preview);
                 const ebook = product.categoryCode.endsWith('/e-books');
                 const badge = ebook ? 'E-book' : product.categoryCode.endsWith('/business-templates') ? 'Toolkit' : product.categoryCode.endsWith('/social-media-templates') ? 'Template' : 'New';
-                return <article key={product.id} className="digital-download-card group min-w-0 snap-start overflow-hidden rounded-[1.25rem] border border-[#ebdcd0] bg-[#fff9f3] shadow-[0_3px_8px_rgba(95,63,40,0.07)] transition-shadow hover:shadow-[0_8px_24px_rgba(95,63,40,0.13)]">
+                return <article key={product.id} className="digital-download-card group min-w-0 snap-start overflow-hidden rounded-[1.25rem] border border-[#ebdcd0] bg-canvas shadow-[0_3px_8px_rgba(95,63,40,0.07)] transition-shadow hover:shadow-[0_8px_24px_rgba(95,63,40,0.13)]">
                     <div className="relative aspect-[1.55] overflow-hidden bg-[#ebd9cf]">
                         <Link href={`/products/${product.slug}`} aria-label={`View ${product.name}`} className="relative block size-full"><Image src={summary.image} alt={product.name} fill unoptimized={/^https?:/.test(summary.image)} sizes="(max-width: 639px) 88vw, (max-width: 1023px) 48vw, 25vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.035] motion-reduce:transform-none" /></Link>
                         <span className={`absolute left-3 top-3 rounded-full px-3 py-1.5 text-xs font-semibold text-white ${badge === 'E-book' || badge === 'Template' ? 'bg-[#a487bf]' : 'bg-[#ee8c75]'}`}>{badge}</span>
-                        <WishlistButton item={{ itemType: 'PRODUCT', referenceId: product.id, name: product.name }} className="absolute right-3 top-3 bg-[#fffaf4]/90 text-[#263d46] shadow-none" />
+                        <WishlistButton item={{ itemType: 'PRODUCT', referenceId: product.id, name: product.name }} className="absolute right-3 top-3 bg-canvas/90 text-[#263d46] shadow-none" />
                     </div>
                     <div className="p-3.5 sm:p-4">
                         <h3 style={{ fontFamily: '"DM Sans", Arial, sans-serif' }} className="min-h-10 text-base font-bold leading-5 text-[#282d2c]"><Link href={`/products/${product.slug}`} className="line-clamp-2 hover:text-[#c96d57]">{product.name}</Link></h3>
@@ -45,7 +45,7 @@ export async function TrendingDigitalProducts() {
                     </div>
                 </article>;
             })}
-        </div> : <p className="rounded-2xl border border-[#ebdcd0] bg-[#fff9f3] p-6 text-sm text-[#776f64]">New digital downloads will appear here when published.</p>}
+        </div> : <p className="rounded-2xl border border-[#ebdcd0] bg-canvas p-6 text-sm text-[#776f64]">New digital downloads will appear here when published.</p>}
         <p className="mt-3 text-[0.6875rem] leading-5 text-[#82776b]">Add to library places the product in your basket. Paid downloads unlock in your account after payment confirmation.</p>
     </section>;
 }

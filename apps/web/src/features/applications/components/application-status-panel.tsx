@@ -34,12 +34,12 @@ export function ApplicationStatusPanel() {
                 onMouseDown={event => {
                     if (event.target === event.currentTarget) setOpen(false);
                 }}
-                className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-md border-0 bg-white p-0 text-left shadow-2xl backdrop:bg-[#0d241e]/70"
+                className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-md border-0 bg-canvas p-0 text-left shadow-2xl backdrop:bg-[#0d241e]/70"
                 aria-labelledby="application-status-title"
                 aria-describedby="application-status-description"
             >
                 <div>
-                    <header className="sticky top-0 z-10 flex items-start justify-between gap-5 border-b border-[#dfe6e3] bg-white px-5 py-4 sm:px-7">
+                    <header className="sticky top-0 z-10 flex items-start justify-between gap-5 border-b border-[#dfe6e3] bg-canvas px-5 py-4 sm:px-7">
                         <div>
                             <p className="text-xs font-bold uppercase text-[#8c3a18]">Application review</p>
                             <h2 id="application-status-title" className="mt-1 text-xl font-bold text-[#222222]">Check application status</h2>

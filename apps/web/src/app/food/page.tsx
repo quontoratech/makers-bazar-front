@@ -78,7 +78,7 @@ export default async function FoodPage() {
                             <span className="block">Made close to home.</span>
                         </h1>
                         <p className="mt-5 max-w-[470px] text-base leading-relaxed text-[#49392f] md:text-[1.08rem]">Discover homemade favourites, neighbourhood bakers, comfort meals and homegrown food brands.</p>
-                        <form role="search" action="/shop" className="mt-5 flex h-12 w-full max-w-[470px] items-center rounded-full border border-[#e2cab3] bg-white/95 p-1 pl-4 shadow-[0_8px_22px_rgba(84,46,25,0.14)] sm:h-14">
+                        <form role="search" action="/shop" className="mt-5 flex h-12 w-full max-w-[470px] items-center rounded-full border border-[#e2cab3] bg-canvas/95 p-1 pl-4 shadow-[0_8px_22px_rgba(84,46,25,0.14)] sm:h-14">
                             <Search aria-hidden="true" className="size-5 shrink-0 text-[#5d4638]" />
                             <label htmlFor="food-search" className="sr-only">Search food</label>
                             <CatalogSearchInput id="food-search" name="q" placeholder="What are you craving today?" className="min-w-0 flex-1 bg-transparent px-3 text-sm text-[#3f261a] outline-none placeholder:text-[#75655b]" />
@@ -88,7 +88,7 @@ export default async function FoodPage() {
                         <div className="mt-3"><LocationSelector variant="food-hero" /></div>
                     </div>
                     <div className="flex flex-wrap gap-2" aria-label="The food edit highlights">
-                        {foodEditNotes.map(({ icon: Icon, label }) => <span key={label} className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-medium leading-5 text-[#49362b] shadow-sm backdrop-blur-sm"><Icon aria-hidden="true" className="size-3.5 text-[#a85e3d]" />{label}</span>)}
+                        {foodEditNotes.map(({ icon: Icon, label }) => <span key={label} className="inline-flex items-center gap-1.5 rounded-full bg-canvas/90 px-3 py-1.5 text-xs font-medium leading-5 text-[#49362b] shadow-sm backdrop-blur-sm"><Icon aria-hidden="true" className="size-3.5 text-[#a85e3d]" />{label}</span>)}
                     </div>
                 </div>
                 <div className="absolute right-[6%] top-5 z-10 hidden size-28 rotate-6 items-center justify-center rounded-[44%_56%_48%_52%/53%_47%_55%_45%] bg-[#fbebca] p-4 text-center text-xs font-bold leading-[1.05] text-[#3d291e] shadow-sm sm:flex lg:right-[8%] lg:top-8 lg:size-32">
@@ -96,7 +96,7 @@ export default async function FoodPage() {
                 </div>
             </section>
 
-            {visibleCategoryCards.length ? <section className="bg-[#fffaf5] py-8 md:py-10" aria-labelledby="food-categories-title">
+            {visibleCategoryCards.length ? <section className="bg-canvas py-8 md:py-10" aria-labelledby="food-categories-title">
                 <div className="mx-auto w-full max-w-[1350px] px-6 md:px-12">
                     <h2 id="food-categories-title" className="sr-only">Shop food by category</h2>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8 lg:gap-4">
@@ -114,14 +114,14 @@ export default async function FoodPage() {
                 </div>
             </section> : null}
 
-            <div className="bg-[#fffaf5] pb-8">
+            <div className="bg-canvas pb-8">
                 <FoodCarousel id="popular-food-makers" title="Popular Near You" subtitle="Home bakers and kitchens loved by our community." location={location?.city ? `In ${location.city}` : 'Across Pakistan'} actionLabel="View all brands" actionHref="/food/brands">
                     {foodBrands.map(({ name, featured }) => <FoodBrandCard key={name} brand={name} product={catalogProductSummary(featured)} />)}
-                    {!foodBrands.length ? <p className="rounded-2xl border border-[#e9d8c8] bg-white p-6 text-sm text-[#68584e]">No food makers are serving this location yet. Choose another delivery location to explore more shops.</p> : null}
+                    {!foodBrands.length ? <p className="rounded-2xl border border-[#e9d8c8] bg-canvas p-6 text-sm text-[#68584e]">No food makers are serving this location yet. Choose another delivery location to explore more shops.</p> : null}
                 </FoodCarousel>
                 <FoodCarousel id="trending-food-picks" title="Trending Food Picks" subtitle="Bestsellers and community favourites, all homegrown." actionLabel="View all food" actionHref="/shop?type=perishable#products">
                     {catalog.map(product => <FoodProductCard key={product.id} product={catalogProductSummary(product)} brand={product.metadata.brand} isNew={Date.now() - new Date(product.createdAt).getTime() < 14 * 24 * 60 * 60 * 1000} />)}
-                    {!catalog.length ? <p className="rounded-2xl border border-[#e9d8c8] bg-white p-6 text-sm text-[#68584e]">No food listings are available for this delivery location yet. Try another location or check back soon.</p> : null}
+                    {!catalog.length ? <p className="rounded-2xl border border-[#e9d8c8] bg-canvas p-6 text-sm text-[#68584e]">No food listings are available for this delivery location yet. Try another location or check back soon.</p> : null}
                 </FoodCarousel>
             </div>
             <FoodDiscoverySections />

@@ -89,7 +89,7 @@ export function CartPageContent() {
 
             <div className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
                 <section className="space-y-5" aria-label="Basket items">
-                    {vendorGroups.map((group, groupIndex) => <section key={group.key} data-vendor-cart-group={group.key} aria-labelledby={`cart-maker-${groupIndex}`} className="min-w-0 overflow-hidden rounded-xl border border-[#dfd1ae] bg-[#fffdf7] shadow-[0_5px_18px_rgba(75,57,26,0.04)]">
+                    {vendorGroups.map((group, groupIndex) => <section key={group.key} data-vendor-cart-group={group.key} aria-labelledby={`cart-maker-${groupIndex}`} className="min-w-0 overflow-hidden rounded-xl border border-[#dfd1ae] bg-canvas shadow-[0_5px_18px_rgba(75,57,26,0.04)]">
                         <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 border-b border-[#e7dcc2] bg-secondary/40 px-5 py-4">
                             <div className="min-w-0"><h2 id={`cart-maker-${groupIndex}`} className="text-base font-semibold text-primary">{group.vendorSlug ? <Link href={`/vendors/${group.vendorSlug}`} className="hover:underline">Sold by {group.vendorName}</Link> : `Sold by ${group.vendorName}`}</h2><p className="mt-1 text-xs text-muted-foreground">{group.quantity} {group.quantity === 1 ? 'item' : 'items'}</p></div>
                             <div className="text-right"><p className="text-[10px] uppercase tracking-wider text-muted-foreground">Maker subtotal</p><p className="mt-1 text-sm font-bold text-primary">{formatMoney(group.subtotal)}</p></div>
@@ -105,7 +105,7 @@ export function CartPageContent() {
                                     <p className="mt-1 text-xs text-[#74827c]">{item.variantName || item.category}{item.sku ? ` | SKU ${item.sku}` : ''}</p>{item.personalization ? <p className="mt-2 whitespace-pre-wrap break-words text-xs leading-5 text-primary"><strong>{item.personalizationLabel || 'Personalization'}:</strong> {item.personalization}</p> : null}
                                     {item.reservationExpiresAt ? <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-[#526b61]"><Clock3 className="size-3.5" />Reserved until {new Date(item.reservationExpiresAt).toLocaleTimeString('en-PK', { hour: '2-digit', minute: '2-digit' })}</p> : null}
                                     <p className="mt-5 text-[9px] font-bold uppercase tracking-[0.16em] text-[#847d6e]">Quantity</p>
-                                    <div className="mt-1.5 flex h-9 w-fit items-center rounded-md border border-[#ddcda9] bg-[#fffdf5]">
+                                    <div className="mt-1.5 flex h-9 w-fit items-center rounded-md border border-[#ddcda9] bg-canvas">
                                         <button type="button" onClick={() => void changeQuantity(item.key, item.quantity - 1)} disabled={pendingKey === item.key || item.quantity === 1} className="grid size-10 place-items-center disabled:opacity-35" aria-label={`Decrease quantity for ${item.name}`}><Minus className="size-3.5" /></button>
                                         <span className="w-9 text-center text-xs font-bold">{item.quantity}</span>
                                         <button type="button" onClick={() => void changeQuantity(item.key, item.quantity + 1)} disabled={pendingKey === item.key || (item.stock !== undefined && item.quantity >= item.stock)} className="grid size-10 place-items-center disabled:opacity-35" aria-label={`Increase quantity for ${item.name}`}><Plus className="size-3.5" /></button>
@@ -122,16 +122,16 @@ export function CartPageContent() {
 
                     <div className="flex items-start gap-4 rounded-xl bg-[#f5e8c9] px-5 py-4 text-primary"><Gift className="mt-0.5 size-5 text-[#8c3a18]" /><div><p className="text-sm font-bold">Sending this as a gift?</p><p className="mt-1 text-xs text-[#706957]">Add a free gift note at checkout. Prices won&apos;t appear in the package.</p></div></div>
 
-                    <div className="rounded-xl border border-[#dfd1ae] bg-[#fffdf7] p-5">
+                    <div className="rounded-xl border border-[#dfd1ae] bg-canvas p-5">
                         <div className="flex items-center gap-3 text-primary"><MessageSquareText className="size-5 text-[#8c3a18]" /><h2 className="text-sm font-bold">Add a note to the makers</h2></div>
                         <p className="mt-2 text-xs text-[#706f65]">Share personalization, packaging or delivery details with the makers in this order.</p>
-                        <textarea value={makerNote} onChange={event => setMakerNote(event.target.value.slice(0, 300))} placeholder="Write your note here..." className="mt-4 min-h-24 w-full resize-none rounded-lg border border-[#ddcda9] bg-[#fffdf5] p-3 text-sm outline-none focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6]" />
+                        <textarea value={makerNote} onChange={event => setMakerNote(event.target.value.slice(0, 300))} placeholder="Write your note here..." className="mt-4 min-h-24 w-full resize-none rounded-lg border border-[#ddcda9] bg-canvas p-3 text-sm outline-none focus:border-[#b78f58] focus:ring-2 focus:ring-[#f0e3c6]" />
                         <p className="mt-1 text-right text-[10px] text-[#898276]">{makerNote.length}/300</p>
                     </div>
                     <Link href="/shop" className="inline-flex items-center gap-2 pt-2 text-sm font-semibold text-primary"><ArrowLeft className="size-4" />Continue shopping</Link>
                 </section>
 
-                <aside className="h-fit rounded-xl border border-[#dfd1ae] bg-[#fffdf7] p-7 shadow-[0_12px_32px_rgba(75,57,26,0.08)] lg:sticky lg:top-36">
+                <aside className="h-fit rounded-xl border border-[#dfd1ae] bg-canvas p-7 shadow-[0_12px_32px_rgba(75,57,26,0.08)] lg:sticky lg:top-36">
                     <h2 className="text-2xl text-primary">Order summary</h2>
                     <dl className="mt-5 space-y-3 text-sm">
                         <div className="flex justify-between"><dt className="text-[#687770]">Items ({items.reduce((total, item) => total + item.quantity, 0)})</dt><dd>{formatMoney(subtotal)}</dd></div>

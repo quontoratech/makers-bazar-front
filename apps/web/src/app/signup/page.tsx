@@ -5,10 +5,10 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
     const { email } = await searchParams;
     return (
         <AuthShell
-            eyebrow="Customer account"
-            title="Shop, book and discover with confidence"
+            eyebrow="Customer Account"
+            title="Shop, Book And Discover With Confidence"
             description="Create a verified customer profile for orders, tickets, downloads, wishlists, rewards, messages, and support."
-            alternateLabel="Already registered? Sign in"
+            alternateLabel="Already Registered? Sign In"
             alternateHref="/login"
         >
             <SignupForm initialEmail={typeof email === 'string' ? email.slice(0, 254) : ''} />

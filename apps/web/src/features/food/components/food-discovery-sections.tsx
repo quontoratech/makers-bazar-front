@@ -10,7 +10,7 @@ const discoveries = [
 ] as const;
 
 export function FoodDiscoverySections() {
-    return <div className="bg-[#fffaf5] pb-9 sm:pb-12">
+    return <div className="bg-canvas pb-9 sm:pb-12">
         <section aria-labelledby="food-makers-title" className="mx-auto w-full max-w-[1350px] px-6 pb-5 pt-2 md:px-12">
             <div className="relative isolate grid overflow-hidden rounded-[1.8rem] bg-[#f9ebdd] lg:min-h-[240px] lg:grid-cols-[36%_30%_34%]">
                 <div className="relative h-56 sm:h-64 lg:h-full lg:min-h-[240px]">
@@ -37,7 +37,7 @@ export function FoodDiscoverySections() {
                     <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent_38%,#faebdb_62%)]" />
                     <div className="relative ml-auto flex w-[48%] flex-col items-start gap-3 py-5 pl-1 pr-3">
                         <span className="whitespace-pre-line font-display text-[1.4rem] font-semibold leading-[1.1] text-[#3f2d21] xl:text-[1.5rem]">{item.title}</span>
-                        <span className="grid size-8 place-items-center rounded-full bg-[#fffaf5]/95 text-[#6b432c] transition group-hover:translate-x-1"><ArrowRight aria-hidden="true" className="size-5" /></span>
+                        <span className="grid size-8 place-items-center rounded-full bg-canvas/95 text-[#6b432c] transition group-hover:translate-x-1"><ArrowRight aria-hidden="true" className="size-5" /></span>
                     </div>
                 </Link>)}
             </div>

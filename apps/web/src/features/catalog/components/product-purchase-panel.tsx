@@ -402,7 +402,7 @@ export function ProductPurchasePanel({
 
     if (chatEnabled) {
         const isDigitalProject = formTemplateKey === 'custom_digital_project';
-        return <div className="min-w-0 lg:self-start"><div className="flex items-start justify-between gap-4"><div>{brand ? <p className="text-sm font-bold text-[#43574f]">{brand}</p> : null}<Link href={`/vendors/${vendorSlug}`} className="mt-1 inline-flex items-center gap-2 text-sm font-bold text-[#255038] hover:text-[#255038]">{vendor}</Link></div>{previewMode ? <Badge tone="info">Private preview</Badge> : <div className="flex shrink-0 items-center gap-2"><Link href={`/report?${reportParams}`} className="inline-flex h-10 items-center gap-2 rounded-md border border-[#d4ded9] bg-white px-3 text-xs font-bold text-[#52635c] hover:text-[#8c3a18]" title="Report this listing"><Flag className="size-4"/>Report</Link>{wishlistReferenceId ? <WishlistButton item={{ itemType: 'SERVICE', referenceId: wishlistReferenceId, name }} className="size-10 shrink-0 border border-[#d4ded9] shadow-none" /> : null}</div>}</div><h1 className={cn('mt-4 leading-tight text-primary', previewViewport === 'mobile' ? 'text-3xl' : 'text-3xl sm:text-4xl')}>{name}</h1><div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-[#65746e]">{reviewCount ? <><span className="flex items-center gap-1 font-bold text-[#2f413a]"><Star className="size-4 fill-[#b78f58] text-[#b78f58]" />{rating}</span><a href="#reviews" className="underline-offset-4 hover:underline">{reviewCount} verified reviews</a></> : <span>No reviews yet</span>}<span className="text-[#b9c2be]">|</span><span className="inline-flex items-center gap-1.5"><MapPin className="size-4" />{location}</span>{badge && badge !== 'New' ? <Badge tone="info">{badge}</Badge> : null}</div><div className="mt-6"><p className="text-xs font-black uppercase text-[#718079]">Pricing</p><p className="mt-1 text-2xl font-black text-[#255038]">Personalized quotation</p><p className="mt-1 text-sm leading-6 text-[#64736d]">{isDigitalProject ? 'Final pricing is based on the agreed concepts, deliverables, formats, revisions, and deadline.' : 'Final pricing is based on your date, guest count, venue, design, and selected services.'}</p></div>{isDigitalProject ? <DigitalProjectInquiryForm productId={wishlistReferenceId ?? productId} slug={slug} category={category} vendor={vendor} previewMode={previewMode} /> : <EventInquiryForm productId={wishlistReferenceId ?? productId} slug={slug} category={category} vendor={vendor} previewMode={previewMode} />}{!previewMode ? <><VerificationIndicators vendorVerified={vendorVerified} /><PaymentInformation /></> : null}</div>;
+        return <div className="min-w-0 lg:self-start"><div className="flex items-start justify-between gap-4"><div>{brand ? <p className="text-sm font-bold text-[#43574f]">{brand}</p> : null}<Link href={`/vendors/${vendorSlug}`} className="mt-1 inline-flex items-center gap-2 text-sm font-bold text-[#255038] hover:text-[#255038]">{vendor}</Link></div>{previewMode ? <Badge tone="info">Private preview</Badge> : <div className="flex shrink-0 items-center gap-2"><Link href={`/report?${reportParams}`} className="inline-flex h-10 items-center gap-2 rounded-md border border-[#d4ded9] bg-canvas px-3 text-xs font-bold text-[#52635c] hover:text-[#8c3a18]" title="Report this listing"><Flag className="size-4"/>Report</Link>{wishlistReferenceId ? <WishlistButton item={{ itemType: 'SERVICE', referenceId: wishlistReferenceId, name }} className="size-10 shrink-0 border border-[#d4ded9] shadow-none" /> : null}</div>}</div><h1 className={cn('mt-4 leading-tight text-primary', previewViewport === 'mobile' ? 'text-3xl' : 'text-3xl sm:text-4xl')}>{name}</h1><div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-[#65746e]">{reviewCount ? <><span className="flex items-center gap-1 font-bold text-[#2f413a]"><Star className="size-4 fill-[#b78f58] text-[#b78f58]" />{rating}</span><a href="#reviews" className="underline-offset-4 hover:underline">{reviewCount} verified reviews</a></> : <span>No reviews yet</span>}<span className="text-[#b9c2be]">|</span><span className="inline-flex items-center gap-1.5"><MapPin className="size-4" />{location}</span>{badge && badge !== 'New' ? <Badge tone="info">{badge}</Badge> : null}</div><div className="mt-6"><p className="text-xs font-black uppercase text-[#718079]">Pricing</p><p className="mt-1 text-2xl font-black text-[#255038]">Personalized quotation</p><p className="mt-1 text-sm leading-6 text-[#64736d]">{isDigitalProject ? 'Final pricing is based on the agreed concepts, deliverables, formats, revisions, and deadline.' : 'Final pricing is based on your date, guest count, venue, design, and selected services.'}</p></div>{isDigitalProject ? <DigitalProjectInquiryForm productId={wishlistReferenceId ?? productId} slug={slug} category={category} vendor={vendor} previewMode={previewMode} /> : <EventInquiryForm productId={wishlistReferenceId ?? productId} slug={slug} category={category} vendor={vendor} previewMode={previewMode} />}{!previewMode ? <><VerificationIndicators vendorVerified={vendorVerified} /><PaymentInformation /></> : null}</div>;
     }
 
     return (
@@ -415,7 +415,7 @@ export function ProductPurchasePanel({
 
                     </Link>
                 </div>
-                {previewMode ? <Badge tone="info">Private preview</Badge> : <div className="flex shrink-0 items-center gap-2"><Link href={`/report?${reportParams}`} className="inline-flex h-10 items-center gap-2 rounded-md border border-[#d4ded9] bg-white px-3 text-xs font-bold text-[#52635c] hover:text-[#8c3a18]" title="Report this listing"><Flag className="size-4"/>Report</Link>{wishlistReferenceId ? <WishlistButton item={{
+                {previewMode ? <Badge tone="info">Private preview</Badge> : <div className="flex shrink-0 items-center gap-2"><Link href={`/report?${reportParams}`} className="inline-flex h-10 items-center gap-2 rounded-md border border-[#d4ded9] bg-canvas px-3 text-xs font-bold text-[#52635c] hover:text-[#8c3a18]" title="Report this listing"><Flag className="size-4"/>Report</Link>{wishlistReferenceId ? <WishlistButton item={{
                         itemType: type === 'SERVICE' ? 'SERVICE' : ['WORKSHOP', 'EXPERIENCE', 'EVENT', 'TICKET'].includes(type) ? 'WORKSHOP' : 'PRODUCT',
                         referenceId: wishlistReferenceId,
                         name,
@@ -486,7 +486,7 @@ export function ProductPurchasePanel({
                                             'min-h-10 min-w-10 rounded-md border px-3 text-sm font-semibold transition',
                                             selectedOptions[groupName] === value
                                                 ? 'border-[#255038] bg-[#255038] text-white'
-                                                : 'border-[#cdd8d3] bg-white hover:border-[#6d8279]',
+                                                : 'border-[#cdd8d3] bg-canvas hover:border-[#6d8279]',
                                         )}
                                     >
                                         {value}
@@ -514,7 +514,7 @@ export function ProductPurchasePanel({
                                     'min-h-10 rounded-md border px-3 text-sm font-semibold transition',
                                     selectedVariant?.id === variant.id
                                         ? 'border-[#255038] bg-[#255038] text-white'
-                                        : 'border-[#cdd8d3] bg-white hover:border-[#6d8279]',
+                                        : 'border-[#cdd8d3] bg-canvas hover:border-[#6d8279]',
                                 )}
                             >
                                 {variant.options.join(' / ') || variant.name}
@@ -542,7 +542,7 @@ export function ProductPurchasePanel({
                                 type="datetime-local"
                                 value={bookingDate}
                                 onChange={event => setBookingDate(event.target.value)}
-                                className="h-11 w-full rounded-md border border-[#ccd7d2] bg-white pl-10 pr-3 text-sm outline-none focus:border-[#255038] focus:ring-2 focus:ring-[#dcece6]"
+                                className="h-11 w-full rounded-md border border-[#ccd7d2] bg-canvas pl-10 pr-3 text-sm outline-none focus:border-[#255038] focus:ring-2 focus:ring-[#dcece6]"
                             />
                         </span>
                     </label>
@@ -550,10 +550,10 @@ export function ProductPurchasePanel({
                     <div>
                         <p className="text-sm font-bold">Choose your class pass</p>
                         <div className="mt-2 grid grid-cols-2 gap-2" role="group" aria-label="Class purchase type">
-                            <button type="button" onClick={() => { setClassPurchaseMode('MONTHLY'); setQuantity(1); setAdded(false); }} className={cn('min-h-10 rounded-md border px-3 text-sm font-semibold', classPurchaseMode === 'MONTHLY' ? 'border-[#255038] bg-[#255038] text-white' : 'border-[#cdd8d3] bg-white text-[#30483e]')}>Monthly subscription</button>
-                            <button type="button" disabled={!oneDayPassAvailable} onClick={() => { setClassPurchaseMode('ONE_DAY'); setQuantity(1); setAdded(false); }} className={cn('min-h-10 rounded-md border px-3 text-sm font-semibold', classPurchaseMode === 'ONE_DAY' ? 'border-[#255038] bg-[#255038] text-white' : 'border-[#cdd8d3] bg-white text-[#30483e]', !oneDayPassAvailable && 'cursor-not-allowed opacity-45')}>One-day pass</button>
+                            <button type="button" onClick={() => { setClassPurchaseMode('MONTHLY'); setQuantity(1); setAdded(false); }} className={cn('min-h-10 rounded-md border px-3 text-sm font-semibold', classPurchaseMode === 'MONTHLY' ? 'border-[#255038] bg-[#255038] text-white' : 'border-[#cdd8d3] bg-canvas text-[#30483e]')}>Monthly subscription</button>
+                            <button type="button" disabled={!oneDayPassAvailable} onClick={() => { setClassPurchaseMode('ONE_DAY'); setQuantity(1); setAdded(false); }} className={cn('min-h-10 rounded-md border px-3 text-sm font-semibold', classPurchaseMode === 'ONE_DAY' ? 'border-[#255038] bg-[#255038] text-white' : 'border-[#cdd8d3] bg-canvas text-[#30483e]', !oneDayPassAvailable && 'cursor-not-allowed opacity-45')}>One-day pass</button>
                         </div>
-                        <select value={String(selectedSession?.id ?? '')} onChange={event => { setSelectedSessionId(event.target.value); setQuantity(1); setAdded(false); }} className="mt-2 h-11 w-full rounded-md border border-[#ccd7d2] bg-white px-3 text-sm outline-none focus:border-[#255038] focus:ring-2 focus:ring-[#dcece6]">
+                        <select value={String(selectedSession?.id ?? '')} onChange={event => { setSelectedSessionId(event.target.value); setQuantity(1); setAdded(false); }} className="mt-2 h-11 w-full rounded-md border border-[#ccd7d2] bg-canvas px-3 text-sm outline-none focus:border-[#255038] focus:ring-2 focus:ring-[#dcece6]">
                             {!sessionsForPurchase.length && sessionsForDropdown.length ? <option value="" disabled>No class times currently available</option> : null}
                             {!sessionsForDropdown.length ? <option value="">No class times configured</option> : sessionsForDropdown.map(session => {
                                 const remaining = Math.max(0, session.capacity - (session.bookedCount ?? 0));
@@ -568,23 +568,23 @@ export function ProductPurchasePanel({
                         {classPurchaseMode === 'MONTHLY' && selectedSession?.earlyBirdPrice != null && selectedSession.earlyBirdEndsAt ? (
                             new Date(selectedSession.earlyBirdEndsAt).getTime() > now
                                 ? <div className="mt-3 rounded-md border border-[#b9dcca] bg-[#edf7f2] px-3 py-3 text-xs leading-5 text-[#315f4e]"><strong>Early-bird price: {formatMoney(selectedSession.earlyBirdPrice / 100)}</strong>{typeof selectedSession.price === 'number' ? <span className="ml-2">Regular price: {formatMoney(selectedSession.price / 100)}</span> : null}<p>Offer ends {new Date(selectedSession.earlyBirdEndsAt).toLocaleString('en-PK')}.</p></div>
-                                : <div className="mt-3 rounded-md border border-[#e1d6bd] bg-[#fffaf0] px-3 py-3 text-xs leading-5 text-[#725c2f]">{typeof selectedSession.price === 'number' ? <strong>Current monthly price: {formatMoney(selectedSession.price / 100)}</strong> : null}<p>Early-bird price {formatMoney(selectedSession.earlyBirdPrice / 100)} ended {new Date(selectedSession.earlyBirdEndsAt).toLocaleString('en-PK')}.</p></div>
+                                : <div className="mt-3 rounded-md border border-[#e1d6bd] bg-canvas px-3 py-3 text-xs leading-5 text-[#725c2f]">{typeof selectedSession.price === 'number' ? <strong>Current monthly price: {formatMoney(selectedSession.price / 100)}</strong> : null}<p>Early-bird price {formatMoney(selectedSession.earlyBirdPrice / 100)} ended {new Date(selectedSession.earlyBirdEndsAt).toLocaleString('en-PK')}.</p></div>
                         ) : null}
                     </div>
                 ) : ['WORKSHOP', 'EXPERIENCE'].includes(type) ? (
                     <label className="block text-sm font-bold">
                         Choose a session
-                        <select value={String(selectedSession?.id ?? '')} onChange={event => { setSelectedSessionId(event.target.value); setQuantity(1); setAdded(false); }} className="mt-2 h-11 w-full rounded-md border border-[#ccd7d2] bg-white px-3 text-sm outline-none focus:border-[#255038] focus:ring-2 focus:ring-[#dcece6]">
+                        <select value={String(selectedSession?.id ?? '')} onChange={event => { setSelectedSessionId(event.target.value); setQuantity(1); setAdded(false); }} className="mt-2 h-11 w-full rounded-md border border-[#ccd7d2] bg-canvas px-3 text-sm outline-none focus:border-[#255038] focus:ring-2 focus:ring-[#dcece6]">
                             {!selectableSessions.length ? <option value="">No available sessions</option> : selectableSessions.map(session => <option key={session.id} value={session.id}>{new Date(session.startsAt).toLocaleString('en-PK')} · {Math.max(0, session.capacity - (session.bookedCount ?? 0))} places</option>)}
                         </select>
                     </label>
                 ) : ['EVENT', 'TICKET'].includes(type) ? (
                     <><label className="block text-sm font-bold">
                         Choose a ticket
-                        <select value={String(selectedTicket?.id ?? '')} onChange={event => { setSelectedTicketId(event.target.value); setQuantity(1); setAdded(false); }} className="mt-2 h-11 w-full rounded-md border border-[#ccd7d2] bg-white px-3 text-sm outline-none focus:border-[#255038] focus:ring-2 focus:ring-[#dcece6]">
+                        <select value={String(selectedTicket?.id ?? '')} onChange={event => { setSelectedTicketId(event.target.value); setQuantity(1); setAdded(false); }} className="mt-2 h-11 w-full rounded-md border border-[#ccd7d2] bg-canvas px-3 text-sm outline-none focus:border-[#255038] focus:ring-2 focus:ring-[#dcece6]">
                             {!selectableTickets.length ? <option value="">No tickets currently available</option> : selectableTickets.map(ticket => <option key={ticket.id} value={ticket.id}>{ticket.name} · {formatMoney(ticket.price / 100)} · {Math.max(0, ticket.quantity - (ticket.soldCount ?? 0))} available</option>)}
                         </select>
-                    </label><label className="mt-3 block text-sm font-bold">Number of tickets<input aria-label="Number of tickets" type="number" min={1} max={Math.max(1, purchaseLimit)} value={quantity} onChange={event => setQuantity(Math.max(1, Math.min(purchaseLimit || 1, Number(event.target.value) || 1)))} className="mt-2 h-11 w-full rounded-md border border-[#ccd7d2] bg-white px-3 text-sm" /></label>
+                    </label><label className="mt-3 block text-sm font-bold">Number of tickets<input aria-label="Number of tickets" type="number" min={1} max={Math.max(1, purchaseLimit)} value={quantity} onChange={event => setQuantity(Math.max(1, Math.min(purchaseLimit || 1, Number(event.target.value) || 1)))} className="mt-2 h-11 w-full rounded-md border border-[#ccd7d2] bg-canvas px-3 text-sm" /></label>
                     <fieldset className="mt-4 space-y-3 rounded-lg border border-[#d8e1dd] p-4"><legend className="px-1 text-sm font-bold">Attendee registration</legend>{Array.from({ length: quantity }, (_, index) => <div key={index} className="grid gap-3 sm:grid-cols-2"><label className="text-xs font-semibold">Attendee {index + 1} full name *<input aria-label={`Attendee ${index + 1} full name`} autoComplete="name" maxLength={120} value={attendees[index]?.fullName || ''} onChange={event => setAttendees(current => Array.from({ length: quantity }, (_, i) => ({ fullName: current[i]?.fullName || '', email: current[i]?.email || '', ...(i === index ? { fullName: event.target.value } : {}) })))} className="mt-1 h-10 w-full rounded-md border border-[#ccd7d2] px-3 text-sm" /></label><label className="text-xs font-semibold">Email (optional)<input aria-label={`Attendee ${index + 1} email`} type="email" maxLength={255} value={attendees[index]?.email || ''} onChange={event => setAttendees(current => Array.from({ length: quantity }, (_, i) => ({ fullName: current[i]?.fullName || '', email: current[i]?.email || '', ...(i === index ? { email: event.target.value } : {}) })))} className="mt-1 h-10 w-full rounded-md border border-[#ccd7d2] px-3 text-sm" /></label></div>)}<label className="block text-xs font-semibold">Registration note (optional)<textarea aria-label="Registration note" value={registrationNote} onChange={event => setRegistrationNote(event.target.value)} maxLength={1000} rows={2} className="mt-1 w-full rounded-md border border-[#ccd7d2] px-3 py-2 text-sm" /></label><p className="text-xs leading-5 text-[#63716c]">Your places are reserved while you complete checkout. Tickets are available in Bookings after payment is confirmed.</p></fieldset></>
                 ) : (
                     <div className="flex items-center justify-between gap-4">
@@ -636,7 +636,7 @@ export function ProductPurchasePanel({
                 onClick={buyNow}
                 disabled={previewMode || purchaseUnavailable}
                 className={cn(
-                    'mt-2 flex h-12 w-full items-center justify-center rounded-md border border-[#cbd5d0] bg-white px-4 text-sm font-bold text-[#255038] transition hover:bg-[#f2f6f4]',
+                    'mt-2 flex h-12 w-full items-center justify-center rounded-md border border-[#cbd5d0] bg-canvas px-4 text-sm font-bold text-[#255038] transition hover:bg-[#f2f6f4]',
                     (previewMode || purchaseUnavailable) && 'cursor-not-allowed opacity-50',
                 )}
             >

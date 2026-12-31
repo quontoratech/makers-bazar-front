@@ -125,7 +125,7 @@ export function ProductMediaGallery({ images, videoUrl, productName, unoptimized
                 <button
                     type="button"
                     onClick={() => setZoomed(value => !value)}
-                    className="absolute right-3 top-3 grid size-10 place-items-center rounded-full bg-white/95 text-[#294139] shadow-sm transition hover:bg-white"
+                    className="absolute right-3 top-3 grid size-10 place-items-center rounded-full bg-canvas/95 text-[#294139] shadow-sm transition hover:bg-canvas"
                     aria-label={zoomed ? 'Reset image zoom' : 'Zoom product image'}
                     title={zoomed ? 'Reset zoom' : 'Zoom image'}
                 >
@@ -137,7 +137,7 @@ export function ProductMediaGallery({ images, videoUrl, productName, unoptimized
                         <button
                             type="button"
                             onClick={showPrevious}
-                            className="absolute left-3 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-[#294139] shadow-sm transition hover:bg-white"
+                            className="absolute left-3 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-canvas/95 text-[#294139] shadow-sm transition hover:bg-canvas"
                             aria-label="Previous product image"
                             title="Previous image"
                         >
@@ -146,7 +146,7 @@ export function ProductMediaGallery({ images, videoUrl, productName, unoptimized
                         <button
                             type="button"
                             onClick={showNext}
-                            className="absolute right-3 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-[#294139] shadow-sm transition hover:bg-white"
+                            className="absolute right-3 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-canvas/95 text-[#294139] shadow-sm transition hover:bg-canvas"
                             aria-label="Next product image"
                             title="Next image"
                         >

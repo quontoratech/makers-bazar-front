@@ -107,7 +107,7 @@ export default async function VendorPage({
                     <Link href="/">Home</Link><span className="px-2">/</span><Link href="/vendors">Makers</Link><span className="px-2">/</span><span className="font-semibold text-primary">{vendor.shopName}</span>
                 </nav>
 
-                <section className="mx-auto max-w-[1250px] overflow-hidden rounded-[1.75rem] border border-[#e1d5b9] bg-[#fffdf7] shadow-[0_16px_45px_rgba(73,55,24,0.08)]">
+                <section className="mx-auto max-w-[1250px] overflow-hidden rounded-[1.75rem] border border-[#e1d5b9] bg-canvas shadow-[0_16px_45px_rgba(73,55,24,0.08)]">
                     <div className="relative min-h-[330px] overflow-hidden md:min-h-[390px]">
                         <Image src={banner} alt={`${vendor.shopName} storefront banner`} fill priority unoptimized={unoptimizedBanner} className="object-cover" sizes="(max-width: 1280px) 100vw, 1250px" />
                         <div className="absolute inset-0 bg-gradient-to-r from-[#173f30]/90 via-[#173f30]/58 to-[#173f30]/10" />
@@ -125,7 +125,7 @@ export default async function VendorPage({
 
                     <div className="flex min-h-[132px] flex-col gap-5 px-7 pb-6 pt-8 md:flex-row md:items-center md:justify-between md:px-12 md:pb-7 md:pt-5">
                         <div className="flex min-w-0 items-center gap-5">
-                            <div className="relative -mt-14 size-24 shrink-0 overflow-hidden rounded-full border-4 border-[#fffdf7] bg-white shadow-[0_8px_24px_rgba(50,42,25,0.2)] md:size-28">
+                            <div className="relative -mt-14 size-24 shrink-0 overflow-hidden rounded-full border-4 border-[#fffdf7] bg-canvas shadow-[0_8px_24px_rgba(50,42,25,0.2)] md:size-28">
                                 <Image src={storyImage} alt={ownerName} fill className="object-cover" sizes="112px" />
                             </div>
                             <div className="min-w-0">
@@ -139,7 +139,7 @@ export default async function VendorPage({
                         </div>
                         <div className="flex shrink-0 items-center gap-2">
                             <WishlistButton item={{ itemType: 'VENDOR', referenceId: vendor.id, name: vendor.shopName }} label="Follow shop" className="shadow-none" />
-                            {vendor.contactEmail ? <a href={`mailto:${vendor.contactEmail}`} className="grid size-11 place-items-center rounded-md border border-[#d8ccb0] bg-[#fffdf7] text-primary" aria-label="Message shop"><Mail className="size-4" /></a> : null}
+                            {vendor.contactEmail ? <a href={`mailto:${vendor.contactEmail}`} className="grid size-11 place-items-center rounded-md border border-[#d8ccb0] bg-canvas text-primary" aria-label="Message shop"><Mail className="size-4" /></a> : null}
                         </div>
                     </div>
                 </section>
@@ -155,34 +155,34 @@ export default async function VendorPage({
                     <div className="flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
                         <div><p className="eyebrow">Only from {vendor.shopName}</p><h2 className="mt-3 text-4xl leading-none text-primary sm:text-5xl">Shop the collection</h2></div>
                         <form className="flex w-full max-w-xl flex-col gap-3 sm:flex-row" action={`/vendors/${slug}#products`}>
-                            <label className="relative min-w-0 flex-1"><span className="sr-only">Search this shop</span><Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><input type="search" name="q" defaultValue={filters.q} placeholder="Search this shop" className="h-12 w-full rounded-full border border-[#ddcda9] bg-[#fffdf7] pl-11 pr-4 text-sm outline-none focus:border-primary" /></label>
-                            <select name="sort" defaultValue={filters.sort ?? ''} aria-label="Sort products" className="h-12 rounded-full border border-[#ddcda9] bg-[#fffdf7] px-5 text-sm text-muted-foreground outline-none focus:border-primary"><option value="">Sort: Newest</option><option value="name">Name</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option></select>
+                            <label className="relative min-w-0 flex-1"><span className="sr-only">Search this shop</span><Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><input type="search" name="q" defaultValue={filters.q} placeholder="Search this shop" className="h-12 w-full rounded-full border border-[#ddcda9] bg-canvas pl-11 pr-4 text-sm outline-none focus:border-primary" /></label>
+                            <select name="sort" defaultValue={filters.sort ?? ''} aria-label="Sort products" className="h-12 rounded-full border border-[#ddcda9] bg-canvas px-5 text-sm text-muted-foreground outline-none focus:border-primary"><option value="">Sort: Newest</option><option value="name">Name</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option></select>
                             {(['category', 'stock', 'minPrice', 'maxPrice'] as const).map(key => filters[key] ? <input key={key} type="hidden" name={key} value={filters[key]} /> : null)}
                             <button type="submit" className="min-h-12 shrink-0 rounded-full bg-primary px-5 text-sm font-semibold text-white">Apply</button>
                         </form>
                     </div>
                     <div className="mt-8 flex gap-2 overflow-x-auto pb-2">
-                        <Link href={`/vendors/${slug}#products`} className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold ${!filters.category ? 'bg-primary text-white' : 'border border-[#dfd3b8] bg-[#fffdf7] text-primary'}`}>All products ({allProducts.length})</Link>
-                        {categories.map(([code, name]) => <Link key={code} href={shopLink({ category: code })} className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold ${filters.category === code ? 'bg-primary text-white' : 'border border-[#dfd3b8] bg-[#fffdf7] text-primary'}`}>{name}</Link>)}
+                        <Link href={`/vendors/${slug}#products`} className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold ${!filters.category ? 'bg-primary text-white' : 'border border-[#dfd3b8] bg-canvas text-primary'}`}>All products ({allProducts.length})</Link>
+                        {categories.map(([code, name]) => <Link key={code} href={shopLink({ category: code })} className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold ${filters.category === code ? 'bg-primary text-white' : 'border border-[#dfd3b8] bg-canvas text-primary'}`}>{name}</Link>)}
                     </div>
                     <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground"><p data-shop-product-count>Showing {products.length} of {allProducts.length} products from {vendor.shopName}</p>{filters.q || filters.category || filters.stock || filters.minPrice || filters.maxPrice ? <Link href={`/vendors/${slug}#products`} className="font-semibold text-primary underline underline-offset-4">Clear filters</Link> : null}</div>
-                    {products.length ? <div data-vendor-products className="mt-7 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">{products.map(product => <ProductCard key={product.id} product={product} />)}</div> : <div className="mt-9 grid min-h-64 place-items-center rounded-2xl border border-[#dfd3b8] bg-[#fffdf7] text-center"><div><PackageSearch className="mx-auto size-9 text-[#8a9b94]" /><h3 className="mt-4 text-xl text-primary">No matching products</h3><p className="mt-2 text-sm text-muted-foreground">Try another search or browse the whole collection.</p><Link href={`/vendors/${slug}`} className="mt-5 inline-flex rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white">Clear search</Link></div></div>}
+                    {products.length ? <div data-vendor-products className="mt-7 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">{products.map(product => <ProductCard key={product.id} product={product} />)}</div> : <div className="mt-9 grid min-h-64 place-items-center rounded-2xl border border-[#dfd3b8] bg-canvas text-center"><div><PackageSearch className="mx-auto size-9 text-[#8a9b94]" /><h3 className="mt-4 text-xl text-primary">No matching products</h3><p className="mt-2 text-sm text-muted-foreground">Try another search or browse the whole collection.</p><Link href={`/vendors/${slug}`} className="mt-5 inline-flex rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white">Clear search</Link></div></div>}
                 </section>
 
                 <section id="story" className="scroll-mt-[260px] lg:scroll-mt-40 bg-sand/55 py-16 md:py-24">
                     <div className="mx-auto grid max-w-[1350px] items-center gap-16 px-6 md:grid-cols-2 md:px-12">
                         <div className="relative min-h-[520px] overflow-visible rounded-[1.5rem] lg:min-h-[590px]">
                             <Image src={storyImage} alt={`${ownerName}, maker behind ${vendor.shopName}`} fill className="rounded-[1.5rem] object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
-                            <div className="absolute -bottom-5 right-5 rounded-xl border border-[#dfd3b8] bg-[#fffdf7] px-6 py-4 shadow-xl"><p className="text-[0.6rem] font-bold uppercase tracking-[0.14em] text-clay">Made in</p><p className="mt-1 font-display text-lg text-primary">{locations}</p></div>
+                            <div className="absolute -bottom-5 right-5 rounded-xl border border-[#dfd3b8] bg-canvas px-6 py-4 shadow-xl"><p className="text-[0.6rem] font-bold uppercase tracking-[0.14em] text-clay">Made in</p><p className="mt-1 font-display text-lg text-primary">{locations}</p></div>
                         </div>
-                        <div className="md:pl-5"><p className="eyebrow">Our story</p><h2 className="mt-5 max-w-2xl text-5xl leading-[1.08] text-primary sm:text-6xl">Meet the hands behind {vendor.shopName}.</h2><p className="mt-7 max-w-2xl whitespace-pre-line text-lg leading-8 text-muted-foreground">{story}</p><div className="mt-8 flex flex-wrap gap-3">{categories.slice(0, 4).map(([code, name]) => <Link key={code} href={`/vendors/${slug}?category=${encodeURIComponent(code)}#products`} className="rounded-full border border-[#dfd3b8] bg-[#fffdf7] px-5 py-2.5 text-sm font-semibold text-primary">{name}</Link>)}</div></div>
+                        <div className="md:pl-5"><p className="eyebrow">Our story</p><h2 className="mt-5 max-w-2xl text-5xl leading-[1.08] text-primary sm:text-6xl">Meet the hands behind {vendor.shopName}.</h2><p className="mt-7 max-w-2xl whitespace-pre-line text-lg leading-8 text-muted-foreground">{story}</p><div className="mt-8 flex flex-wrap gap-3">{categories.slice(0, 4).map(([code, name]) => <Link key={code} href={`/vendors/${slug}?category=${encodeURIComponent(code)}#products`} className="rounded-full border border-[#dfd3b8] bg-canvas px-5 py-2.5 text-sm font-semibold text-primary">{name}</Link>)}</div></div>
                     </div>
                 </section>
 
                 <VendorShopReviews shopName={vendor.shopName} average={ratingAverage} count={ratingCount} breakdown={vendor.ratingBreakdown ?? {}} reviews={vendorReviews} page={reviewPage} pageHref={page => shopLink({ reviewPage: String(page) }, 'reviews')} />
 
                 <section id="policies" className="mx-auto max-w-[1350px] scroll-mt-[260px] lg:scroll-mt-40 px-6 pb-20 md:px-12">
-                    <div className="grid gap-3 rounded-[1.5rem] bg-sand/70 p-5 sm:grid-cols-2 lg:grid-cols-4">{trustItems.map(({ icon: Icon, title, body, href }) => <Link href={href} key={title} className="flex items-start gap-4 rounded-xl bg-[#fffdf7] p-5"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-clay shadow-sm"><Icon className="size-4" /></span><div><h3 className="text-sm font-semibold text-primary">{title}</h3><p className="mt-1 text-xs leading-5 text-muted-foreground">{body}</p></div></Link>)}</div>
+                    <div className="grid gap-3 rounded-[1.5rem] bg-sand/70 p-5 sm:grid-cols-2 lg:grid-cols-4">{trustItems.map(({ icon: Icon, title, body, href }) => <Link href={href} key={title} className="flex items-start gap-4 rounded-xl bg-canvas p-5"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-canvas text-clay shadow-sm"><Icon className="size-4" /></span><div><h3 className="text-sm font-semibold text-primary">{title}</h3><p className="mt-1 text-xs leading-5 text-muted-foreground">{body}</p></div></Link>)}</div>
                 </section>
             </main>
         </StorefrontShell>

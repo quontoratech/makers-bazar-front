@@ -49,10 +49,10 @@ export default async function RoleApplicationPage({ params }: { params: Promise<
             </section>
             <section className="border-b border-[#dfe6e3] bg-[#eef4f1]">
                 <ol className="mx-auto grid max-w-[1100px] gap-4 px-5 py-7 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
-                    {process.map(({ icon: Icon, label }, index) => <li key={label} className="flex items-center gap-3 text-sm font-bold text-[#34483f]"><span className="grid size-9 place-items-center rounded-md bg-white text-[#255038]"><Icon className="size-4" /></span><span><span className="mr-1 text-[#8c3a18]">{index + 1}.</span>{label}</span></li>)}
+                    {process.map(({ icon: Icon, label }, index) => <li key={label} className="flex items-center gap-3 text-sm font-bold text-[#34483f]"><span className="grid size-9 place-items-center rounded-md bg-canvas text-[#255038]"><Icon className="size-4" /></span><span><span className="mr-1 text-[#8c3a18]">{index + 1}.</span>{label}</span></li>)}
                 </ol>
             </section>
-            <section className="bg-[#f8faf9] px-5 py-12 sm:px-8">
+            <section className="bg-canvas px-5 py-12 sm:px-8">
                 <div className="mx-auto grid max-w-[1100px] gap-8 lg:grid-cols-[300px_1fr]">
                     <aside>
                         <p className="text-xs font-bold uppercase text-[#8c3a18]">Application review</p>

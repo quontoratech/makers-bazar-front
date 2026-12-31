@@ -52,7 +52,7 @@ export function ApplicationStatusSearch({ embedded = false }: { embedded?: boole
 
     return (
         <div>
-            <form onSubmit={submit} className={embedded ? '' : 'rounded-2xl border border-[#dfd1ae] bg-[#fffdf7] p-5 shadow-sm sm:p-6'}>
+            <form onSubmit={submit} className={embedded ? '' : 'rounded-2xl border border-[#dfd1ae] bg-canvas p-5 shadow-sm sm:p-6'}>
                 {!embedded ? (
                     <div className="mb-4 flex items-start gap-3 border-b border-[#eadfc4] pb-4">
                         <span className="grid size-9 shrink-0 place-items-center rounded-full border border-[#dfd1ae] bg-[#f4ecd9] text-[#9b482b]">

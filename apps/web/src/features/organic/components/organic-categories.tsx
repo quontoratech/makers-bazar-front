@@ -12,7 +12,7 @@ const highlights = [
 
 export function OrganicCategories({ categories }: { categories: StorefrontCategoryCard[] }) {
     if (!categories.length) return null;
-    return <section aria-labelledby="organic-categories-title" className="bg-[#fcf9f4] py-8 md:py-10">
+    return <section aria-labelledby="organic-categories-title" className="bg-canvas py-8 md:py-10">
         <div className="mx-auto w-full max-w-[1350px] px-6 md:px-12">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <h2 id="organic-categories-title" className="font-display text-[2rem] font-semibold leading-tight tracking-[-0.025em] text-[#362d1d] md:text-[2.5rem]">Shop by Category</h2>

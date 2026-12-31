@@ -39,14 +39,14 @@ const bazarCategories = [
 function Container({ children, className = '' }: { children: ReactNode; className?: string }) {
     return <div className={`mx-auto w-full max-w-[1350px] px-6 md:px-12 ${className}`}>{children}</div>;
 }
-function SectionHead({ eyebrow, title, copy, href, action, inverse = false }: { eyebrow: string; title: string; copy?: string; href?: string; action?: string; inverse?: boolean }) {
-    return <div className="mb-5 flex flex-col gap-2.5 md:mb-7 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-3xl"><p className={inverse ? 'text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-gold' : 'eyebrow'}>{eyebrow}</p><h2 className={`mt-2 text-[2.75rem] font-medium leading-[0.98] tracking-[-0.025em] md:text-[3.75rem] ${inverse ? 'text-ivory' : 'text-primary'}`}>{title}</h2>{copy ? <p className={`mt-2.5 max-w-2xl text-[1.05rem] md:text-[1.15rem] ${inverse ? 'text-ivory/70' : 'text-muted-foreground'}`}>{copy}</p> : null}</div>
-        {href ? <Link href={href} className={`mb-1 shrink-0 text-sm font-semibold hover:underline md:text-base ${inverse ? 'text-ivory' : 'text-primary'}`}>{action ?? 'Explore all'} →</Link> : null}
+function SectionHead({ eyebrow, title, copy, href, action, inverse = false, compact = false, compactText = false }: { eyebrow: string; title: string; copy?: string; href?: string; action?: string; inverse?: boolean; compact?: boolean; compactText?: boolean }) {
+    return <div className={`flex flex-col gap-2.5 md:flex-row md:items-end md:justify-between ${compact ? 'mb-4' : 'mb-5 md:mb-7'}`}>
+        <div className="max-w-3xl"><p className={inverse ? 'text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-gold' : 'eyebrow'}>{eyebrow}</p><h2 className={`mt-2 font-medium tracking-[-0.025em] ${compact ? 'text-[1.875rem] leading-[1.08] md:text-4xl lg:text-5xl' : 'text-[2.75rem] leading-[0.98] md:text-[3.75rem]'} ${inverse ? 'text-ivory' : 'text-primary'}`}>{title}</h2>{copy ? <p className={`mt-2.5 max-w-2xl ${compactText ? 'text-sm leading-5 md:text-base md:leading-6' : 'text-[1.05rem] md:text-[1.15rem]'} ${inverse ? 'text-ivory/70' : 'text-muted-foreground'}`}>{copy}</p> : null}</div>
+        {href ? <Link href={href} className={`mb-1 shrink-0 text-sm font-semibold hover:underline ${compactText ? '' : 'md:text-base'} ${inverse ? 'text-ivory' : 'text-primary'}`}>{action ?? 'Explore all'} →</Link> : null}
     </div>;
 }
-function ProductGrid({ products }: { products: CatalogProduct[] }) {
-    return products.length ? <div className="grid grid-cols-2 gap-x-5 gap-y-5 md:grid-cols-3 lg:grid-cols-5">{products.map(product => <ProductCard key={product.id} product={catalogProductSummary(product)} showQuickAdd />)}</div>
+function ProductGrid({ products, compactCards = false }: { products: CatalogProduct[]; compactCards?: boolean }) {
+    return products.length ? <div className="grid grid-cols-2 gap-x-5 gap-y-5 md:grid-cols-3 lg:grid-cols-5">{products.map(product => <ProductCard key={product.id} product={catalogProductSummary(product)} showQuickAdd compactContent={compactCards} />)}</div>
         : <div className="rounded-2xl border border-border bg-card px-6 py-12 text-center text-sm text-muted-foreground">No published listings available for this section yet.</div>;
 }
 
@@ -61,16 +61,16 @@ function DealCard({ product, featured = false }: { product: CatalogProduct; feat
             <Image src={summary.image} alt={summary.name} fill unoptimized={/^https?:\/\//i.test(summary.image)} className="object-cover transition-transform duration-700 group-hover:scale-105" sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw" />
             <span className={`absolute left-4 top-4 rounded-full px-4 py-2 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-ivory ${featured ? 'bg-primary' : 'bg-clay'}`}>{featured ? 'Featured pick' : `Save ${formatMoney(saving)}`}</span>
         </Link>
-        <div className="flex flex-1 flex-col p-5 md:p-6">
+        <div className="flex flex-1 flex-col p-4 md:p-5">
             <p className="truncate text-[0.65rem] font-semibold uppercase tracking-[0.13em] text-clay">{summary.vendor}</p>
-            <Link href={href} className="mt-2 line-clamp-2 min-h-[2.5em] font-display text-2xl font-semibold leading-tight text-primary hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{summary.name}</Link>
-            <div className="mt-auto flex flex-col items-start justify-between gap-3 pt-5 md:flex-row md:items-end lg:flex-col lg:items-start min-[87.5rem]:flex-row min-[87.5rem]:items-end">
+            <Link href={href} className="mt-1.5 line-clamp-2 font-display text-xl font-semibold leading-6 text-primary hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{summary.name}</Link>
+            <div className="mt-auto grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 pt-3">
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                    <span className="text-lg font-semibold text-primary">{formatMoney(summary.price)}</span>
-                    {saving > 0 && summary.compareAtPrice ? <span className="text-sm text-muted-foreground line-through">{formatMoney(summary.compareAtPrice)}</span> : null}
+                    <span className="text-base font-semibold text-primary">{formatMoney(summary.price)}</span>
+                    {saving > 0 && summary.compareAtPrice ? <span className="text-xs text-muted-foreground line-through">{formatMoney(summary.compareAtPrice)}</span> : null}
                 </div>
-                <div className="shrink-0 [&_button]:min-h-11 [&_button]:focus-visible:outline-none [&_button]:focus-visible:ring-2 [&_button]:focus-visible:ring-primary [&_button]:focus-visible:ring-offset-2 [&_button]:focus-visible:ring-offset-card">
-                    {canQuickAdd ? <ProductCardQuickAdd product={summary} variant="compact" /> : <Link href={href} aria-label={`View ${summary.name}`} className="grid size-11 place-items-center rounded-full border border-primary/20 text-primary transition-colors hover:bg-primary hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card"><ArrowUpRight className="size-5" /></Link>}
+                <div className="shrink-0 [&_button]:min-h-9 [&_button]:focus-visible:outline-none [&_button]:focus-visible:ring-2 [&_button]:focus-visible:ring-primary [&_button]:focus-visible:ring-offset-2 [&_button]:focus-visible:ring-offset-card">
+                    {canQuickAdd ? <ProductCardQuickAdd product={summary} variant="compact" /> : <Link href={href} aria-label={`View ${summary.name}`} className="grid size-9 place-items-center rounded-full border border-primary/20 text-primary transition-colors hover:bg-primary hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card"><ArrowUpRight className="size-4" /></Link>}
                 </div>
             </div>
         </div>
@@ -89,7 +89,7 @@ function DealsShowcase({ products, recommendations }: { products: CatalogProduct
     const visibleProducts = [...products.slice(0, 4), ...featuredProducts];
     const columns = visibleProducts.length === 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : visibleProducts.length === 3 ? 'md:grid-cols-3' : visibleProducts.length === 2 ? 'sm:grid-cols-2' : '';
 
-    return <div className={`grid grid-cols-1 gap-5 lg:gap-6 ${columns}`}>{visibleProducts.map(product => <DealCard key={product.id} product={product} featured={!dealIds.has(product.id)} />)}</div>;
+    return <div className={`grid grid-cols-1 gap-4 ${columns}`}>{visibleProducts.map(product => <DealCard key={product.id} product={product} featured={!dealIds.has(product.id)} />)}</div>;
 }
 
 function BundleOffer() {
@@ -98,7 +98,7 @@ function BundleOffer() {
 
 function LocalFoodAndCommunity() {
     return <>
-        <section className="bg-sand/55 py-10 md:py-15"><Container><div className="grid gap-x-14 gap-y-7 lg:grid-cols-2 lg:items-center"><div className="relative pb-5"><img src={asset('food-bakery.jpg')} alt="Artisan bread and pastries" className="h-[420px] w-[85%] rounded-2xl object-cover shadow-soft" /><img src={asset('food-hamper.jpg')} alt="Curated local food hamper" className="absolute bottom-0 right-0 h-[240px] w-[55%] rounded-2xl object-cover shadow-lift" /></div><div><h2 className="text-[2.7rem] leading-[1.03] text-primary md:text-[3.3rem]">Made locally.<br />Delivered to you.</h2><p className="mt-2.5 max-w-md text-muted-foreground">Home bakers, small-batch chefs and neighbourhood roasters — the flavours of the city, beautifully packed.</p><div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">{[ ['Fresh Bakes', '/shop?category=food-and-beverages%2Fbakery#products'], ['Pantry', '/shop?category=food-and-beverages%2Fpickles-and-preserves#products'], ['Sweet Treats', '/shop?category=food-and-beverages%2Fbakery%2Fdesserts#products'], ['Organic', '/shop?category=food-and-beverages%2Forganic-food#products'], ['Homemade', '/shop?category=food-and-beverages%2Fhomemade-food#products'], ['Personalized Gifts', '/shop?category=gifts-and-hampers%2Fpersonalized-gifts#products'] ].map(([item, href]) => <Link key={item} href={href ?? '/food'} className="rounded-xl bg-card px-4 py-4 text-sm text-foreground/80 shadow-soft">{item}</Link>)}</div><Link href="/food" className="gold-button mt-4.5 inline-flex rounded-full px-7 py-3.5 text-sm font-semibold">Explore More →</Link></div></div></Container></section>
+        <section className="bg-sand/55 py-[30px] md:py-[50px]"><Container><div className="grid gap-x-14 gap-y-7 lg:grid-cols-2 lg:items-center"><div className="relative pb-5"><img src={asset('food-bakery.jpg')} alt="Artisan bread and pastries" className="h-[420px] w-[85%] rounded-2xl object-cover shadow-soft" /><img src={asset('food-hamper.jpg')} alt="Curated local food hamper" className="absolute bottom-0 right-0 h-[240px] w-[55%] rounded-2xl object-cover shadow-lift" /></div><div><h2 className="text-[2.7rem] leading-[1.03] text-primary md:text-[3.3rem]">Made locally.<br />Delivered to you.</h2><p className="mt-2.5 max-w-md text-muted-foreground">Home bakers, small-batch chefs and neighbourhood roasters — the flavours of the city, beautifully packed.</p><div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">{[ ['Fresh Bakes', '/shop?category=food-and-beverages%2Fbakery#products'], ['Pantry', '/shop?category=food-and-beverages%2Fpickles-and-preserves#products'], ['Sweet Treats', '/shop?category=food-and-beverages%2Fbakery%2Fdesserts#products'], ['Organic', '/shop?category=food-and-beverages%2Forganic-food#products'], ['Homemade', '/shop?category=food-and-beverages%2Fhomemade-food#products'], ['Personalized Gifts', '/shop?category=gifts-and-hampers%2Fpersonalized-gifts#products'] ].map(([item, href]) => <Link key={item} href={href ?? '/food'} className="rounded-xl bg-card px-4 py-4 text-sm text-foreground/80 shadow-soft">{item}</Link>)}</div><Link href="/food" className="gold-button mt-4.5 inline-flex rounded-full px-7 py-3.5 text-sm font-semibold">Explore More →</Link></div></div></Container></section>
         <CommunityReviewPreview />
     </>;
 }
@@ -108,8 +108,8 @@ function JourneyPanel() {
 }
 
 function ExperienceShowcase({ products }: { products: CatalogProduct[] }) {
-    return <section id="workshops" className="bg-sand/50 py-8 md:py-11"><Container><SectionHead eyebrow="Events & Workshops" title="Don't Just Shop. Experience." href="/events" action="All events & workshops" />
-        {products.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{products.slice(0, 3).map(product => <ProductCard key={product.id} product={catalogProductSummary(product)} />)}</div> : <p className="rounded-2xl bg-card p-6 text-sm text-muted-foreground">New events and workshops will appear here when available.</p>}
+    return <section id="workshops" className="bg-sand/50 pt-7 pb-8 md:pt-[30px] md:pb-10"><Container><SectionHead eyebrow="Events & Workshops" title="Don't Just Shop. Experience." href="/events" action="All events & workshops" compact />
+        {products.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{products.slice(0, 3).map(product => <ProductCard key={product.id} product={catalogProductSummary(product)} mediaClassName="h-[clamp(13.25rem,calc(100svh-28.75rem),370px)]" />)}</div> : <p className="rounded-2xl bg-card p-6 text-sm text-muted-foreground">New events and workshops will appear here when available.</p>}
     </Container></section>;
 }
 
@@ -131,10 +131,10 @@ export default async function HomePage() {
         <main>
             <MakersHero vendorCount={vendors.length} featuredVendorSlug={featuredVendors[0]?.slug} />
 
-            {approved.length ? <section id="products" className="py-7 md:py-10"><Container><SectionHead eyebrow="Community favourites" title="Shop Our Most Loved Products" copy="The handmade finds customers keep coming back for." href="/shop" action="Shop all" /><ProductGrid products={approved.slice(0, 5)} /></Container></section> : null}
+            {approved.length ? <section id="products" className="pt-7 pb-[10px] md:pt-10"><Container><SectionHead eyebrow="Community favourites" title="Shop Our Most Loved Products" copy="The handmade finds customers keep coming back for." href="/shop" action="Shop all" compact compactText /><ProductGrid products={approved.slice(0, 5)} compactCards /></Container></section> : null}
 
             <section id="discover" className="py-9 md:py-13"><Container>
-                <SectionHead eyebrow="Discover your way" title="What are you looking for today?" copy="Start with a feeling, not a category. The Bazar will take you somewhere unexpected." href="/shop" action="Browse everything" />
+                <SectionHead eyebrow="Discover your way" title="What are you looking for today?" copy="Start with a feeling, not a category. The Bazar will take you somewhere unexpected." href="/shop" action="Browse everything" compact compactText />
                 <div className="grid grid-cols-2 gap-4 lg:h-[520px] lg:grid-cols-12 lg:grid-rows-2 lg:gap-5">
                     {[0, 1, 2, 4, 5, 3].map((index, position) => {
                         const feeling = feelings[index]!;
@@ -150,16 +150,16 @@ export default async function HomePage() {
 
 
 
-            {deals.length ? <section id="deals" aria-labelledby="home-deals-title" className="bg-primary py-10 text-ivory md:py-15"><Container>
-                <div className="mb-6 flex flex-col gap-3 md:mb-8 md:flex-row md:items-end md:justify-between md:gap-6">
-                    <div><p className="text-[0.7rem] font-semibold uppercase tracking-[0.24em] text-gold">Current savings</p><h2 id="home-deals-title" className="mt-2 font-display text-[2.75rem] leading-[1.05] tracking-[-0.025em] text-ivory md:text-[3.75rem]">Today’s Big Deals</h2></div>
-                    <Link href="/deals" className="inline-flex min-h-11 w-fit shrink-0 items-center gap-2 rounded-full text-sm font-semibold text-gold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-4 focus-visible:ring-offset-primary md:text-base">See every deal <ArrowRight className="size-5" /></Link>
+            {deals.length ? <section id="deals" aria-labelledby="home-deals-title" className="bg-primary py-[30px] text-ivory md:py-[50px]"><Container>
+                <div className="mb-4 flex flex-col gap-3 md:mb-5 md:flex-row md:items-end md:justify-between md:gap-6">
+                    <div><p className="text-[0.7rem] font-semibold uppercase tracking-[0.24em] text-gold">Current savings</p><h2 id="home-deals-title" className="mt-2 font-display text-[1.875rem] leading-[1.08] tracking-[-0.025em] text-ivory md:text-4xl lg:text-5xl">Today’s Big Deals</h2></div>
+                    <Link href="/deals" className="inline-flex min-h-11 w-fit shrink-0 items-center gap-2 rounded-full text-sm font-semibold text-gold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-4 focus-visible:ring-offset-primary">See every deal <ArrowRight className="size-4" /></Link>
                 </div>
                 <DealsShowcase products={deals} recommendations={approved} />
             </Container></section> : null}
 
-            <section className="bg-sand/55 py-8 md:py-11"><Container>
-                <SectionHead eyebrow="Explore" title="Explore the Bazar" href="/shop" action="View all categories" />
+            <section className="bg-sand/55 pt-[17px] pb-8 md:pt-[29px] md:pb-11"><Container>
+                <SectionHead eyebrow="Explore" title="Explore the Bazar" href="/shop" action="View all categories" compact compactText />
                 <div className="grid grid-cols-2 gap-4 lg:h-[500px] lg:grid-cols-5 lg:grid-rows-2 lg:gap-5">
                     {bazarCategories.map(category => <Link key={category.label} href={category.href} className={`group relative min-h-[190px] overflow-hidden rounded-2xl ${category.className ?? ''}`}>
                         <img src={asset(category.image)} alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -170,21 +170,21 @@ export default async function HomePage() {
             </Container></section>
 
 
-            {gifts.length ? <section className="py-10 md:py-15"><Container><SectionHead eyebrow="Give something meaningful" title="Special Gifts for Your Loved Ones" copy="Small-batch, personal and made to be remembered." href="/shop?q=gift" action="Explore gifts" /><ProductGrid products={gifts} /></Container></section> : null}
+            {gifts.length ? <section className="py-10 md:py-15"><Container><SectionHead eyebrow="Give something meaningful" title="Special Gifts for Your Loved Ones" copy="Small-batch, personal and made to be remembered." href="/shop?q=gift" action="Explore gifts" compact compactText /><ProductGrid products={gifts} /></Container></section> : null}
             {/* The Slow Morning Bundle is intentionally hidden. */}
 
-            {featuredVendors.length ? <section id="makers" className="bg-[#fbfaf5] py-10 md:py-15"><Container><MakerSlider vendors={featuredVendors} /></Container></section> : null}
+            {featuredVendors.length ? <section id="makers" className="bg-canvas pt-[18px] pb-8 md:pt-5 md:pb-10"><Container><MakerSlider vendors={featuredVendors} /></Container></section> : null}
 
             <ExperienceShowcase products={approved.filter(product => ['EVENT', 'TICKET', 'WORKSHOP', 'EXPERIENCE'].includes(product.productType))} />
             <LocalFoodAndCommunity />
 
-            <section className="py-9 md:py-13"><Container>
-                <div className="mb-[22px] text-center"><p className="eyebrow">Our purpose</p><h2 className="mt-1.5 text-[2.55rem] text-primary md:text-[3.25rem]">What is The Makers Bazar?</h2><p className="mt-1.5 text-muted-foreground">A marketplace for original things and the people who make them.</p></div>
+            <section className="py-[26px] md:py-[42px]"><Container>
+                <div className="mb-[22px] text-center"><p className="eyebrow">Our purpose</p><h2 className="mt-1.5 text-[1.875rem] leading-[1.08] tracking-[-0.025em] text-primary md:text-4xl lg:text-5xl">What is The Makers Bazar?</h2><p className="mt-2 text-sm leading-5 text-muted-foreground md:text-base md:leading-6">A marketplace for original things and the people who make them.</p></div>
                 <div className="grid gap-5 md:grid-cols-3">{[
                     { icon: HeartHandshake, title: 'Human by design', copy: 'Browse independent shops and the stories their owners choose to share.' },
                     { icon: Sparkles, title: 'Made to discover', copy: 'Products, services, workshops and events come together in one place.' },
                     { icon: Leaf, title: 'Local at heart', copy: 'Find approved makers and businesses serving your selected location.' },
-                ].map(({ icon: Icon, title, copy }, index) => <article key={title} className={`rounded-[1.5rem] px-7 py-3.5 ${index === 1 ? 'gold-panel' : 'bg-primary text-ivory'}`}><span className={`grid h-12 w-12 place-items-center rounded-full ${index === 1 ? 'bg-primary text-ivory' : 'bg-ivory/12 text-gold'}`}><Icon className="h-5 w-5" /></span><h3 className={`mt-3.5 text-2xl ${index === 1 ? 'text-primary' : 'text-ivory'}`}>{title}</h3><p className={`mt-1.5 text-sm leading-relaxed ${index === 1 ? 'text-foreground/70' : 'text-ivory/70'}`}>{copy}</p></article>)}</div>
+                ].map(({ icon: Icon, title, copy }, index) => <article key={title} className={`rounded-[1.5rem] px-7 py-3.5 ${index === 1 ? 'gold-panel' : 'bg-primary text-ivory'}`}><span className={`grid h-12 w-12 place-items-center rounded-full ${index === 1 ? 'bg-primary text-ivory' : 'bg-ivory/12 text-gold'}`}><Icon className="h-5 w-5" /></span><h3 className={`mt-3.5 text-xl leading-6 md:text-[1.375rem] ${index === 1 ? 'text-primary' : 'text-ivory'}`}>{title}</h3><p className={`mt-1.5 text-sm leading-relaxed ${index === 1 ? 'text-foreground/70' : 'text-ivory/70'}`}>{copy}</p></article>)}</div>
                 <JourneyPanel />
             </Container></section>
 

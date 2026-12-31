@@ -50,7 +50,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
     if (providerResult.status === 'rejected') console.error('[Services] Unable to load featured providers', providerResult.reason);
 
     return <StorefrontShell>
-        <div className="bg-[#fcf7f3]">
+        <div className="bg-canvas">
             <section aria-labelledby="services-hero-title" className="mx-auto grid w-full max-w-[1440px] items-center gap-7 px-6 pb-6 pt-9 md:px-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-2 lg:py-10">
                 <div className="relative z-10 max-w-[560px]">
                     <p className="flex items-center gap-3 text-[0.6875rem] font-semibold uppercase tracking-[0.22em] text-[#8a3c63]">The services marketplace <span aria-hidden="true" className="h-px w-12 bg-[#aa708a]" /></p>
@@ -59,7 +59,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
                         <span className="block"><span className="relative inline-block">Creative<span aria-hidden="true" className="absolute -bottom-1 left-2 right-2 h-1 -rotate-1 rounded-full bg-[#e7b341]" /></span> Services</span>
                     </h1>
                     <p className="mt-6 max-w-[450px] text-base leading-relaxed text-[#39313b] md:text-[1.08rem]">Trusted, homegrown professionals for<br className="hidden sm:block" /> your events, brand, home and everyday needs.</p>
-                    <form role="search" aria-label="Search creative services" action="/shop" className="mt-6 flex h-14 w-full max-w-[530px] items-center rounded-full border border-[#f0e1e4] bg-white p-1.5 pl-4 shadow-[0_5px_16px_rgba(89,44,59,0.12)] focus-within:ring-2 focus-within:ring-[#b47a98]/40">
+                    <form role="search" aria-label="Search creative services" action="/shop" className="mt-6 flex h-14 w-full max-w-[530px] items-center rounded-full border border-[#f0e1e4] bg-canvas p-1.5 pl-4 shadow-[0_5px_16px_rgba(89,44,59,0.12)] focus-within:ring-2 focus-within:ring-[#b47a98]/40">
                         <Search aria-hidden="true" className="size-5 shrink-0 text-[#6b3153]" />
                         <label htmlFor="services-search" className="sr-only">Search services</label>
                         <CatalogSearchInput id="services-search" name="q" placeholder="Search for services (e.g. catering, photography)" className="min-w-0 flex-1 bg-transparent px-3 text-sm text-[#39313b] outline-none placeholder:text-[#71656c]" />

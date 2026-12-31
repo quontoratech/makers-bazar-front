@@ -14,7 +14,7 @@ function money(amount: number) {
 
 export function FoodBrandCard({ brand, product }: { brand: string; product: ProductSummary }) {
     const referenceId = product.id.startsWith('live-') ? product.id.slice(5) : undefined;
-    return <article className={`${cardWidth} group overflow-hidden rounded-2xl border border-[#f0e2d8] bg-white shadow-[0_6px_20px_rgba(91,48,27,0.08)]`}>
+    return <article className={`${cardWidth} group overflow-hidden rounded-2xl border border-[#f0e2d8] bg-canvas shadow-[0_6px_20px_rgba(91,48,27,0.08)]`}>
         <div className="relative h-40 overflow-hidden bg-[#f4e9de]">
             <Link href={`/products/${product.slug}`} aria-label={`Explore ${brand}`} className="block size-full">
                 <Image src={product.image} alt={`${product.name} from ${brand}`} fill unoptimized={/^https?:\/\//i.test(product.image)} className="object-cover transition duration-500 group-hover:scale-105" sizes="(max-width: 640px) 83vw, (max-width: 1024px) 48vw, 24vw" />
@@ -35,7 +35,7 @@ export function FoodBrandCard({ brand, product }: { brand: string; product: Prod
 export function FoodProductCard({ product, brand, isNew = false }: { product: ProductSummary; brand?: string; isNew?: boolean }) {
     const referenceId = product.id.startsWith('live-') ? product.id.slice(5) : undefined;
     const badge = product.badge || (isNew ? 'New' : undefined);
-    return <article className={`${cardWidth} group overflow-hidden rounded-2xl border border-[#f0e2d8] bg-white shadow-[0_6px_20px_rgba(91,48,27,0.08)]`}>
+    return <article className={`${cardWidth} group overflow-hidden rounded-2xl border border-[#f0e2d8] bg-canvas shadow-[0_6px_20px_rgba(91,48,27,0.08)]`}>
         <div className="relative h-40 overflow-hidden bg-[#f4e9de]">
             <Link href={`/products/${product.slug}`} aria-label={`View ${product.name}`} className="block size-full">
                 <Image src={product.image} alt={product.name} fill unoptimized={/^https?:\/\//i.test(product.image)} className="object-cover transition duration-500 group-hover:scale-105" sizes="(max-width: 640px) 83vw, (max-width: 1024px) 48vw, 24vw" />
